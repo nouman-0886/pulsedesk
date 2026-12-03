@@ -4,6 +4,11 @@ import App from "./App";
 import DashboardPage from "../features/dashboard/DashboardPage";
 import InboxPage from "../features/inbox/InboxPage";
 import CustomersPage from "../features/customers/CustomersPage";
+import TicketsPage from "../features/tickets/TicketsPage";
+import TeamPage from "../features/team/TeamPage";
+import CopilotPage from "../features/copilot/CopilotPage";
+import ReportsPage from '../features/reports/ReportsPage';
+import SettingsPage from '../features/settings/SettingsPage'
 
 function ModulePage({ title }: { title: string }) {
   return (
@@ -35,28 +40,16 @@ export const router = createBrowserRouter([
       },
       {
         path: "tickets",
-        element: <ModulePage title="Tickets" />,
+        element: <TicketsPage />,
       },
       {
         path: "customers",
         element: <CustomersPage />,
       },
-      {
-        path: "team",
-        element: <ModulePage title="Team" />,
-      },
-      {
-        path: "copilot",
-        element: <ModulePage title="AI Copilot" />,
-      },
-      {
-        path: "reports",
-        element: <ModulePage title="Reports" />,
-      },
-      {
-        path: "settings",
-        element: <ModulePage title="Settings" />,
-      },
+      { path: "team", element: <TeamPage /> },
+      { path: "copilot", element: <CopilotPage /> },
+      { path: 'reports', element: <ReportsPage /> },
+      { path: 'settings', element: <SettingsPage /> },
       {
         path: "billing",
         element: <ModulePage title="Billing" />,
