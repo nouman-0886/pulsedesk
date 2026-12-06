@@ -1,19 +1,18 @@
 
 @import "tailwindcss";
 
+/* =========================================
+   PULSEDESK — GLOBAL DESIGN TOKENS
+========================================= */
+
 :root {
   font-family: Inter, "Segoe UI", sans-serif;
-  color: #252c28;
-  background: #f5f5f0;
-
-  font-synthesis: none;
-  text-rendering: optimizeLegibility;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
+  color-scheme: light;
 
   --canvas: #f5f5f0;
   --surface: #ffffff;
   --surface-muted: #f0f1eb;
+
   --brand: #243b32;
   --brand-hover: #304c40;
   --accent: #a8bd83;
@@ -23,12 +22,22 @@
   --text-muted: #929b94;
 
   --border: #e5e8e1;
+
   --success: #367b56;
   --warning: #a87932;
   --danger: #bd554e;
 
   --radius: 10px;
+
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
+
+/* =========================================
+   RESET
+========================================= */
 
 * {
   box-sizing: border-box;
@@ -77,7 +86,10 @@ a {
   outline-offset: 3px;
 }
 
-/* Scrollbar */
+/* =========================================
+   SCROLLBAR
+========================================= */
+
 * {
   scrollbar-width: thin;
   scrollbar-color: #c7cec3 transparent;
@@ -97,14 +109,16 @@ a {
   background: #9ca99b;
 }
 
+/* =========================================
+   DARK THEME TOKENS
+========================================= */
 
-/* Dark theme */
 :root[data-theme="dark"] {
   color-scheme: dark;
 
-  --canvas: #171d19;
+  --canvas: #171e19;
   --surface: #202923;
-  --surface-muted: #29332c;
+  --surface-muted: #29342d;
 
   --brand: #a8bd83;
   --brand-hover: #c0d19f;
@@ -114,10 +128,11 @@ a {
   --text-secondary: #b1bbb2;
   --text-muted: #89958b;
 
-  --border: #37433a;
-  --success: #76bd91;
-  --warning: #d5ad69;
-  --danger: #e1847d;
+  --border: #37443a;
+
+  --success: #8bc69a;
+  --warning: #dfbb78;
+  --danger: #e18b83;
 }
 
 :root[data-theme="dark"] body {
@@ -125,48 +140,120 @@ a {
   color: var(--text-primary);
 }
 
-/* Common Tailwind surfaces */
+:root[data-theme="dark"] ::selection {
+  background: #465b42;
+  color: #ffffff;
+}
+
+/* =========================================
+   DARK THEME — MAIN SURFACES
+========================================= */
+
 :root[data-theme="dark"] [class*="bg-white"] {
   background-color: var(--surface) !important;
 }
 
-:root[data-theme="dark"] [class*="bg-[#F5F5F0]"],
-:root[data-theme="dark"] [class*="bg-[#F5F6F2]"],
-:root[data-theme="dark"] [class*="bg-[#F7F8F5]"],
-:root[data-theme="dark"] [class*="bg-[#EDF1EA]"],
-:root[data-theme="dark"] [class*="bg-[#F1F3EF]"],
-:root[data-theme="dark"] [class*="bg-[#F1F4EF]"],
-:root[data-theme="dark"] [class*="bg-[#E9EEE6]"],
-:root[data-theme="dark"] [class*="bg-[#F0F1EB]"] {
+:root[data-theme="dark"] [class*="bg-[#f5f5f0]"],
+:root[data-theme="dark"] [class*="bg-[#f5f6f2]"],
+:root[data-theme="dark"] [class*="bg-[#f5f7f3]"],
+:root[data-theme="dark"] [class*="bg-[#f7f8f5]"],
+:root[data-theme="dark"] [class*="bg-[#f8faf6]"],
+:root[data-theme="dark"] [class*="bg-[#fafbf8]"],
+:root[data-theme="dark"] [class*="bg-[#fafbf9]"],
+:root[data-theme="dark"] [class*="bg-[#fafbf8]"] {
+  background-color: var(--canvas) !important;
+}
+
+:root[data-theme="dark"] [class*="bg-[#f4f7f1]"],
+:root[data-theme="dark"] [class*="bg-[#f3f5f0]"],
+:root[data-theme="dark"] [class*="bg-[#f0f1eb]"],
+:root[data-theme="dark"] [class*="bg-[#edf2eb]"],
+:root[data-theme="dark"] [class*="bg-[#edf1e9]"],
+:root[data-theme="dark"] [class*="bg-[#edf1ea]"],
+:root[data-theme="dark"] [class*="bg-[#f1f3ed]"],
+:root[data-theme="dark"] [class*="bg-[#f1f4ef]"],
+:root[data-theme="dark"] [class*="bg-[#e9eee6]"],
+:root[data-theme="dark"] [class*="bg-[#e8eee5]"],
+:root[data-theme="dark"] [class*="bg-[#e6ede3]"],
+:root[data-theme="dark"] [class*="bg-[#e9ede5]"] {
   background-color: var(--surface-muted) !important;
 }
 
-/* Text */
-:root[data-theme="dark"] [class*="text-[#243B32]"],
-:root[data-theme="dark"] [class*="text-[#343D36]"],
-:root[data-theme="dark"] [class*="text-[#424A43]"],
-:root[data-theme="dark"] [class*="text-[#252c28]"] {
+/* Dark green surfaces and agent messages */
+:root[data-theme="dark"] [class*="bg-[#243b32]"],
+:root[data-theme="dark"] [class*="bg-[#263f32]"],
+:root[data-theme="dark"] [class*="bg-[#304c40]"],
+:root[data-theme="dark"] [class*="bg-[#365443]"] {
+  background-color: #405b45 !important;
+  color: #ffffff !important;
+}
+
+/* =========================================
+   DARK THEME — TEXT COLORS
+========================================= */
+
+:root[data-theme="dark"] [class*="text-[#243b32]"],
+:root[data-theme="dark"] [class*="text-[#25352d]"],
+:root[data-theme="dark"] [class*="text-[#26372e]"],
+:root[data-theme="dark"] [class*="text-[#252c28]"],
+:root[data-theme="dark"] [class*="text-[#303b34]"],
+:root[data-theme="dark"] [class*="text-[#303b34]"],
+:root[data-theme="dark"] [class*="text-[#343d36]"],
+:root[data-theme="dark"] [class*="text-[#354238]"],
+:root[data-theme="dark"] [class*="text-[#424a43]"],
+:root[data-theme="dark"] [class*="text-[#46534a]"],
+:root[data-theme="dark"] [class*="text-[#4b594f]"],
+:root[data-theme="dark"] [class*="text-[#526056]"],
+:root[data-theme="dark"] [class*="text-[#526a58]"],
+:root[data-theme="dark"] [class*="text-[#526d59]"] {
   color: var(--text-primary) !important;
 }
 
-:root[data-theme="dark"] [class*="text-[#858B84]"],
-:root[data-theme="dark"] [class*="text-[#879184]"],
-:root[data-theme="dark"] [class*="text-[#929990]"],
-:root[data-theme="dark"] [class*="text-[#9A9F98]"],
-:root[data-theme="dark"] [class*="text-[#737B73]"],
-:root[data-theme="dark"] [class*="text-[#68736c]"] {
+:root[data-theme="dark"] [class*="text-[#68736c]"],
+:root[data-theme="dark"] [class*="text-[#69766c]"],
+:root[data-theme="dark"] [class*="text-[#71816e]"],
+:root[data-theme="dark"] [class*="text-[#737b73]"],
+:root[data-theme="dark"] [class*="text-[#778279]"],
+:root[data-theme="dark"] [class*="text-[#7e8a80]"],
+:root[data-theme="dark"] [class*="text-[#7f8b81]"],
+:root[data-theme="dark"] [class*="text-[#858b84]"],
+:root[data-theme="dark"] [class*="text-[#879188]"],
+:root[data-theme="dark"] [class*="text-[#89928b]"],
+:root[data-theme="dark"] [class*="text-[#89948b]"],
+:root[data-theme="dark"] [class*="text-[#8b958d]"],
+:root[data-theme="dark"] [class*="text-[#8d9a8e]"],
+:root[data-theme="dark"] [class*="text-[#909b92]"],
+:root[data-theme="dark"] [class*="text-[#929b94]"],
+:root[data-theme="dark"] [class*="text-[#929c94]"],
+:root[data-theme="dark"] [class*="text-[#9aa39b]"],
+:root[data-theme="dark"] [class*="text-[#9aa39b]"],
+:root[data-theme="dark"] [class*="text-[#a0a8a1]"],
+:root[data-theme="dark"] [class*="text-[#a2aaa3]"] {
   color: var(--text-secondary) !important;
 }
 
-/* Borders */
-:root[data-theme="dark"] [class*="border-[#E8EAE4]"],
-:root[data-theme="dark"] [class*="border-[#ECEEE9]"],
-:root[data-theme="dark"] [class*="border-[#E5E7E1]"],
-:root[data-theme="dark"] [class*="border-[#E5E8E1]"] {
+/* =========================================
+   DARK THEME — BORDERS
+========================================= */
+
+:root[data-theme="dark"] [class*="border-[#e2e5dd]"],
+:root[data-theme="dark"] [class*="border-[#e3e7df]"],
+:root[data-theme="dark"] [class*="border-[#e4e9e1]"],
+:root[data-theme="dark"] [class*="border-[#e5e7e1]"],
+:root[data-theme="dark"] [class*="border-[#e5e8e1]"],
+:root[data-theme="dark"] [class*="border-[#e6eae3]"],
+:root[data-theme="dark"] [class*="border-[#e7ebe4]"],
+:root[data-theme="dark"] [class*="border-[#e8eae4]"],
+:root[data-theme="dark"] [class*="border-[#e9ece6]"],
+:root[data-theme="dark"] [class*="border-[#edf0eb]"],
+:root[data-theme="dark"] [class*="border-[#f0f2ee]"] {
   border-color: var(--border) !important;
 }
 
-/* Form fields */
+/* =========================================
+   DARK THEME — FORM CONTROLS
+========================================= */
+
 :root[data-theme="dark"] input,
 :root[data-theme="dark"] textarea,
 :root[data-theme="dark"] select {
@@ -180,9 +267,31 @@ a {
   color: var(--text-muted);
 }
 
+:root[data-theme="dark"] option {
+  background-color: var(--surface);
+  color: var(--text-primary);
+}
 
+/* =========================================
+   DARK THEME — HOVER STATES
+========================================= */
 
-/* Dashboard priority indicators */
+:root[data-theme="dark"] [class*="hover:bg-[#fafbf"],
+:root[data-theme="dark"] [class*="hover:bg-[#f3f5f0]"],
+:root[data-theme="dark"] [class*="hover:bg-[#f0f1eb]"],
+:root[data-theme="dark"] [class*="hover:bg-[#f5f7f3]"],
+:root[data-theme="dark"] [class*="hover:bg-[#f7f8f5]"] {
+  --tw-bg-opacity: 1;
+}
+
+:root[data-theme="dark"] button:hover {
+  transition-duration: 150ms;
+}
+
+/* =========================================
+   PRIORITY INDICATORS
+========================================= */
+
 .priority-urgent {
   background: #f9e9e7;
   color: #a7463f;
@@ -210,7 +319,7 @@ a {
   color: var(--text-muted);
 }
 
-/* Dark theme priority indicators */
+/* Dark priority indicators */
 :root[data-theme="dark"] .priority-urgent {
   background: #482a29;
   color: #f0a49c;
@@ -234,3 +343,18 @@ a {
   color: #e2bd7d;
 }
 
+/* =========================================
+   DARK THEME — SCROLLBAR
+========================================= */
+
+:root[data-theme="dark"] * {
+  scrollbar-color: #536256 transparent;
+}
+
+:root[data-theme="dark"] *::-webkit-scrollbar-thumb {
+  background: #536256;
+}
+
+:root[data-theme="dark"] *::-webkit-scrollbar-thumb:hover {
+  background: #718574;
+}

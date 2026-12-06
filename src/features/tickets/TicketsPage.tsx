@@ -1,4 +1,6 @@
+
 import { useMemo, useState } from "react";
+import type { DragEvent } from "react";
 import {
   Search,
   Ticket,
@@ -6,12 +8,13 @@ import {
   UserRound,
   ChevronDown,
   MoreHorizontal,
-  ArrowUpRight,
   Circle,
   CircleDot,
   CheckCircle2,
   GripVertical,
   X,
+  ArrowUpRight,
+  Filter,
 } from "lucide-react";
 
 type TicketStatus = "Open" | "In Progress" | "Resolved";
@@ -101,7 +104,8 @@ const initialTickets: SupportTicket[] = [
     title: "Discount code not applying",
     customer: "Daniel Reed",
     initials: "DR",
-    description: "Promotional discount code was not applied during checkout.",
+    description:
+      "Promotional discount code was not applied during checkout.",
     status: "Resolved",
     priority: "Low",
     assignee: "Alex Morgan",
@@ -110,21 +114,27 @@ const initialTickets: SupportTicket[] = [
   },
 ];
 
-const columns: {
-  status: TicketStatus;
-  label: string;
-}[] = [
+const columns: { status: TicketStatus; label: string }[] = [
   { status: "Open", label: "Open" },
   { status: "In Progress", label: "In progress" },
   { status: "Resolved", label: "Resolved" },
 ];
 
 const priorityStyles: Record<TicketPriority, string> = {
-  Urgent: "bg-[#f9e9e7] text-[#a7463f]",
-  High: "bg-[#f5efe2] text-[#96702e]",
-  Normal: "bg-[#edf1e9] text-[#617653]",
-  Low: "bg-[#f1f2ef] text-[#78837a]",
+  Urgent: "priority-urgent",
+  High: "priority-high",
+  Normal: "priority-normal",
+  Low: "bg-[var(--surface-muted)] text-[var(--text-secondary)]",
 };
+
+const statusDot: Record<TicketStatus, string> = {
+  Open: "bg-[#c36b60]",
+  "In Progress": "bg-[#c49a50]",
+  Resolved: "bg-[#789b76]",
+};
+
+const fieldClass =
+  "w-full rounded-lg border border-[var(--border)] bg-[var(--surface-muted)] px-3 py-3 text-sm text-[var(--text-primary)] outline-none transition focus:border-[#82977f] focus:ring-2 focus:ring-[#82977f]/15";
 
 export default function TicketsPage() {
   const [tickets, setTickets] = useState(initialTickets);
@@ -133,9 +143,8 @@ export default function TicketsPage() {
   const [selectedId, setSelectedId] = useState("TKT-1042");
   const [draggedId, setDraggedId] = useState<string | null>(null);
   const [isDetailsOpen, setIsDetailsOpen] = useState(false);
-  const [activeDropZone, setActiveDropZone] = useState<TicketStatus | null>(
-    null,
-  );
+  const [activeDropZone, setActiveDropZone] =
+    useState<TicketStatus | null>(null);
 
   const filteredTickets = useMemo(() => {
     return tickets.filter((ticket) => {
@@ -153,9 +162,14 @@ export default function TicketsPage() {
     });
   }, [tickets, search, priorityFilter]);
 
-  const selectedTicket = tickets.find((ticket) => ticket.id === selectedId);
+  const selectedTicket = tickets.find(
+    (ticket) => ticket.id === selectedId,
+  );
 
-  function updateTicket(id: string, updates: Partial<SupportTicket>) {
+  function updateTicket(
+    id: string,
+    updates: Partial<SupportTicket>,
+  ) {
     setTickets((previous) =>
       previous.map((ticket) =>
         ticket.id === id ? { ...ticket, ...updates } : ticket,
@@ -169,26 +183,28 @@ export default function TicketsPage() {
     setActiveDropZone(null);
   }
 
-  function handleDragStart(event: React.DragEvent<HTMLDivElement>, id: string) {
+  function handleDragStart(
+    event: DragEvent<HTMLDivElement>,
+    id: string,
+  ) {
     event.dataTransfer.setData("text/plain", id);
     event.dataTransfer.effectAllowed = "move";
     setDraggedId(id);
   }
 
   function handleDrop(
-    event: React.DragEvent<HTMLDivElement>,
+    event: DragEvent<HTMLDivElement>,
     status: TicketStatus,
   ) {
     event.preventDefault();
-
     const id = event.dataTransfer.getData("text/plain");
 
-    if (id) {
-      moveTicket(id, status);
-    }
+    if (id) moveTicket(id, status);
   }
 
-  const openCount = tickets.filter((ticket) => ticket.status === "Open").length;
+  const openCount = tickets.filter(
+    (ticket) => ticket.status === "Open",
+  ).length;
 
   const progressCount = tickets.filter(
     (ticket) => ticket.status === "In Progress",
@@ -198,115 +214,144 @@ export default function TicketsPage() {
     (ticket) => ticket.status === "Resolved",
   ).length;
 
+  const statCards = [
+    {
+      label: "Open tickets",
+      count: openCount,
+      note: "Awaiting action",
+      icon: Circle,
+      color: "text-[#c36b60]",
+    },
+    {
+      label: "In progress",
+      count: progressCount,
+      note: "Currently being handled",
+      icon: CircleDot,
+      color: "text-[#c49a50]",
+    },
+    {
+      label: "Resolved",
+      count: resolvedCount,
+      note: "Successfully completed",
+      icon: CheckCircle2,
+      color: "text-[#789b76]",
+    },
+  ];
+
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 text-[var(--text-primary)]">
       {/* Page heading */}
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="text-xs font-medium text-[#89928b]">
-            WORKSPACE / TICKETS
-          </p>
+          <div className="mb-2 flex items-center gap-2 text-[11px] font-medium text-[var(--text-muted)]">
+            <span>Workspace</span>
+            <span>/</span>
+            <span className="text-[var(--text-secondary)]">Tickets</span>
+          </div>
 
-          <h1 className="mt-2 text-2xl font-semibold tracking-tight text-[#25352d]">
+          <h1 className="text-2xl font-semibold tracking-tight text-[var(--text-primary)]">
             Ticket management
           </h1>
 
-          <p className="mt-1 text-sm text-[#7b857d]">
+          <p className="mt-1.5 text-sm text-[var(--text-secondary)]">
             Track, prioritize and resolve customer support requests.
           </p>
         </div>
 
-        <div className="flex items-center gap-2 rounded-md border border-[#e2e5dd] bg-white px-3 py-2 text-xs text-[#526056]">
+        <div className="inline-flex items-center gap-2 rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3.5 py-2.5 text-xs font-medium text-[var(--text-secondary)]">
           <Ticket size={15} />
-          {tickets.length} sample tickets
+          {tickets.length} tickets
         </div>
       </div>
 
-      {/* Overview */}
+      {/* Overview cards */}
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-        <div className="rounded-lg border border-[#e5e8e1] bg-white p-4">
-          <div className="flex items-center justify-between">
-            <p className="text-xs text-[#89928b]">Open tickets</p>
-            <Circle size={15} className="text-[#a7463f]" />
-          </div>
-          <p className="mt-2 text-2xl font-semibold text-[#25352d]">
-            {openCount}
-          </p>
-          <p className="mt-1 text-[11px] text-[#89928b]">Awaiting action</p>
-        </div>
+        {statCards.map((stat) => {
+          const Icon = stat.icon;
 
-        <div className="rounded-lg border border-[#e5e8e1] bg-white p-4">
-          <div className="flex items-center justify-between">
-            <p className="text-xs text-[#89928b]">In progress</p>
-            <CircleDot size={15} className="text-[#96702e]" />
-          </div>
-          <p className="mt-2 text-2xl font-semibold text-[#25352d]">
-            {progressCount}
-          </p>
-          <p className="mt-1 text-[11px] text-[#89928b]">
-            Currently being handled
-          </p>
-        </div>
+          return (
+            <div
+              key={stat.label}
+              className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4 shadow-[0_2px_10px_rgba(30,45,35,0.025)]"
+            >
+              <div className="flex items-center justify-between">
+                <p className="text-xs font-medium text-[var(--text-secondary)]">
+                  {stat.label}
+                </p>
+                <Icon size={17} className={stat.color} />
+              </div>
 
-        <div className="rounded-lg border border-[#e5e8e1] bg-white p-4">
-          <div className="flex items-center justify-between">
-            <p className="text-xs text-[#89928b]">Resolved</p>
-            <CheckCircle2 size={15} className="text-[#617653]" />
-          </div>
-          <p className="mt-2 text-2xl font-semibold text-[#25352d]">
-            {resolvedCount}
-          </p>
-          <p className="mt-1 text-[11px] text-[#89928b]">
-            Successfully completed
-          </p>
-        </div>
+              <p className="mt-3 text-3xl font-semibold tracking-tight text-[var(--text-primary)]">
+                {stat.count}
+              </p>
+
+              <p className="mt-1 text-[11px] text-[var(--text-muted)]">
+                {stat.note}
+              </p>
+            </div>
+          );
+        })}
       </div>
 
-      {/* Board toolbar */}
-      <div className="flex flex-wrap items-center justify-between gap-3">
+      {/* Board heading and filters */}
+      <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h2 className="text-sm font-semibold text-[#354238]">Ticket board</h2>
-          <p className="mt-1 text-xs text-[#89928b]">
-            Drag tickets between columns to update their status.
+          <h2 className="text-base font-semibold text-[var(--text-primary)]">
+            Ticket board
+          </h2>
+          <p className="mt-1 text-xs text-[var(--text-secondary)]">
+            Move tickets between columns to update their status.
           </p>
         </div>
 
         <div className="flex w-full flex-wrap gap-2 sm:w-auto">
-          <div className="relative min-w-0 flex-1 sm:w-56 sm:flex-none">
+          <div className="relative min-w-0 flex-1 sm:w-60 sm:flex-none">
             <Search
-              size={14}
-              className="absolute left-3 top-1/2 -translate-y-1/2 text-[#89928b]"
+              size={15}
+              className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--text-muted)]"
             />
             <input
               value={search}
               onChange={(event) => setSearch(event.target.value)}
               placeholder="Search tickets..."
               aria-label="Search tickets"
-              className="w-full rounded-md border border-[#e2e5dd] bg-white py-2.5 pl-9 pr-3 text-xs outline-none focus:border-[#82977f]"
+              className="w-full rounded-lg border border-[var(--border)] bg-[var(--surface)] py-2.5 pl-9 pr-3 text-xs text-[var(--text-primary)] outline-none transition placeholder:text-[var(--text-muted)] focus:border-[#82977f]"
             />
           </div>
 
-          <select
-            value={priorityFilter}
-            onChange={(event) => setPriorityFilter(event.target.value)}
-            aria-label="Filter by priority"
-            className="rounded-md border border-[#e2e5dd] bg-white px-3 py-2 text-xs text-[#526056] outline-none focus:border-[#82977f]"
-          >
-            <option value="All">All priorities</option>
-            <option value="Urgent">Urgent</option>
-            <option value="High">High</option>
-            <option value="Normal">Normal</option>
-            <option value="Low">Low</option>
-          </select>
+          <div className="relative">
+            <Filter
+              size={14}
+              className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[var(--text-muted)]"
+            />
+            <select
+              value={priorityFilter}
+              onChange={(event) => setPriorityFilter(event.target.value)}
+              aria-label="Filter by priority"
+              className="appearance-none rounded-lg border border-[var(--border)] bg-[var(--surface)] py-2.5 pl-9 pr-8 text-xs text-[var(--text-primary)] outline-none focus:border-[#82977f]"
+            >
+              <option value="All">All priorities</option>
+              <option value="Urgent">Urgent</option>
+              <option value="High">High</option>
+              <option value="Normal">Normal</option>
+              <option value="Low">Low</option>
+            </select>
+            <ChevronDown
+              size={13}
+              className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-[var(--text-muted)]"
+            />
+          </div>
         </div>
       </div>
 
-      {/* Kanban board */}
+      {/* Kanban columns */}
       <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-3">
         {columns.map((column) => {
           const columnTickets = filteredTickets.filter(
             (ticket) => ticket.status === column.status,
           );
+
+          const isActiveDrop = activeDropZone === column.status;
 
           return (
             <section
@@ -315,31 +360,28 @@ export default function TicketsPage() {
                 event.preventDefault();
                 setActiveDropZone(column.status);
               }}
-              onDragLeave={() => setActiveDropZone(null)}
+              onDragLeave={(event) => {
+                if (!event.currentTarget.contains(event.relatedTarget as Node)) {
+                  setActiveDropZone(null);
+                }
+              }}
               onDrop={(event) => handleDrop(event, column.status)}
-              className={`min-w-0 rounded-lg border p-3 transition-colors ${
-                activeDropZone === column.status
-                  ? "border-[#82977f] bg-[#f0f4ed]"
-                  : "border-[#e2e5dd] bg-[#f8f9f6]"
+              className={`min-w-0 rounded-xl border p-3.5 transition-colors ${
+                isActiveDrop
+                  ? "border-[#82977f] bg-[#82977f]/10"
+                  : "border-[var(--border)] bg-[var(--surface-muted)]"
               }`}
             >
-              <div className="mb-3 flex items-center justify-between">
-                <div className="flex items-center gap-2">
+              {/* Column header */}
+              <div className="mb-4 flex items-center justify-between">
+                <div className="flex items-center gap-2.5">
                   <span
-                    className={`h-2 w-2 rounded-full ${
-                      column.status === "Open"
-                        ? "bg-[#b65b50]"
-                        : column.status === "In Progress"
-                          ? "bg-[#b18b45]"
-                          : "bg-[#78916b]"
-                    }`}
+                    className={`h-2.5 w-2.5 rounded-full ${statusDot[column.status]}`}
                   />
-
-                  <h3 className="text-xs font-semibold text-[#354238]">
+                  <h3 className="text-sm font-semibold text-[var(--text-primary)]">
                     {column.label}
                   </h3>
-
-                  <span className="rounded bg-white px-2 py-0.5 text-[10px] text-[#89928b]">
+                  <span className="rounded-md border border-[var(--border)] bg-[var(--surface)] px-2 py-0.5 text-[10px] font-semibold tabular-nums text-[var(--text-secondary)]">
                     {columnTickets.length}
                   </span>
                 </div>
@@ -347,89 +389,100 @@ export default function TicketsPage() {
                 <button
                   type="button"
                   aria-label={`More options for ${column.label}`}
-                  className="rounded p-1 text-[#89928b] hover:bg-[#edf0ea]"
+                  className="rounded-md p-1.5 text-[var(--text-muted)] transition hover:bg-[var(--surface)] hover:text-[var(--text-primary)]"
                 >
-                  <MoreHorizontal size={16} />
+                  <MoreHorizontal size={17} />
                 </button>
               </div>
 
+              {/* Ticket cards */}
               <div className="space-y-3">
-                {columnTickets.map((ticket) => (
-                  <div
-                    key={ticket.id}
-                    draggable
-                    onDragStart={(event) => handleDragStart(event, ticket.id)}
-                    onDragEnd={() => {
-                      setDraggedId(null);
-                      setActiveDropZone(null);
-                    }}
-                    onClick={() => {
-                      setSelectedId(ticket.id);
-                      setIsDetailsOpen(true);
-                    }}
-                    className={`cursor-pointer rounded-md border bg-white p-3 transition hover:border-[#b7c5b2] hover:shadow-sm ${
-                      selectedId === ticket.id
-                        ? "border-[#82977f] ring-1 ring-[#82977f]/20"
-                        : "border-[#e5e8e1]"
-                    } ${
-                      draggedId === ticket.id ? "opacity-40" : "opacity-100"
-                    }`}
-                  >
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="text-[10px] font-medium text-[#89928b]">
-                        {ticket.id}
-                      </span>
+                {columnTickets.map((ticket) => {
+                  const isSelected = selectedId === ticket.id;
 
-                      <GripVertical
-                        size={14}
-                        className="shrink-0 text-[#b2b9b2]"
-                      />
-                    </div>
+                  return (
+                    <div
+                      key={ticket.id}
+                      draggable
+                      onDragStart={(event) =>
+                        handleDragStart(event, ticket.id)
+                      }
+                      onDragEnd={() => {
+                        setDraggedId(null);
+                        setActiveDropZone(null);
+                      }}
+                      onClick={() => {
+                        setSelectedId(ticket.id);
+                        setIsDetailsOpen(true);
+                      }}
+                      className={`group cursor-pointer rounded-xl border bg-[var(--surface)] p-4 transition-all duration-150 hover:-translate-y-0.5 hover:shadow-md ${
+                        isSelected
+                          ? "border-[#82977f] shadow-[0_0_0_2px_rgba(130,151,127,0.12)]"
+                          : "border-[var(--border)] hover:border-[#a9b9a3]"
+                      } ${draggedId === ticket.id ? "opacity-40" : ""}`}
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-[10px] font-semibold tracking-wide text-[var(--text-muted)]">
+                          {ticket.id}
+                        </span>
 
-                    <h4 className="mt-3 text-xs font-semibold leading-5 text-[#354238]">
-                      {ticket.title}
-                    </h4>
+                        <GripVertical
+                          size={15}
+                          className="text-[var(--text-muted)] opacity-50 transition group-hover:opacity-100"
+                        />
+                      </div>
 
-                    <p className="mt-1 line-clamp-2 text-[11px] leading-4 text-[#89928b]">
-                      {ticket.description}
-                    </p>
+                      <h4 className="mt-3 text-[13px] font-semibold leading-5 text-[var(--text-primary)]">
+                        {ticket.title}
+                      </h4>
 
-                    <div className="mt-3 flex flex-wrap items-center gap-2">
-                      <span
-                        className={`rounded px-2 py-1 text-[10px] font-medium ${priorityStyles[ticket.priority]}`}
-                      >
-                        {ticket.priority}
-                      </span>
+                      <p className="mt-1.5 line-clamp-2 text-[11px] leading-[1.7] text-[var(--text-secondary)]">
+                        {ticket.description}
+                      </p>
 
-                      <span className="rounded bg-[#f1f2ef] px-2 py-1 text-[10px] text-[#78837a]">
-                        {ticket.category}
-                      </span>
-                    </div>
+                      <div className="mt-3.5 flex flex-wrap items-center gap-2">
+                        <span
+                          className={`rounded-md px-2 py-1 text-[10px] font-semibold ${priorityStyles[ticket.priority]}`}
+                        >
+                          {ticket.priority}
+                        </span>
 
-                    <div className="mt-3 flex items-center justify-between border-t border-[#edf0ea] pt-3">
-                      <div className="flex min-w-0 items-center gap-2">
-                        <div className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#e9ede5] text-[9px] font-semibold text-[#526a58]">
-                          {ticket.initials}
-                        </div>
-
-                        <span className="truncate text-[10px] text-[#69766e]">
-                          {ticket.customer}
+                        <span className="rounded-md border border-[var(--border)] bg-[var(--surface-muted)] px-2 py-1 text-[10px] font-medium text-[var(--text-secondary)]">
+                          {ticket.category}
                         </span>
                       </div>
 
-                      <div className="flex shrink-0 items-center gap-1 text-[10px] text-[#a0a8a1]">
-                        <Clock3 size={11} />
-                        {ticket.created}
+                      <div className="mt-4 flex items-center justify-between gap-2 border-t border-[var(--border)] pt-3">
+                        <div className="flex min-w-0 items-center gap-2">
+                          <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[var(--surface-muted)] text-[9px] font-semibold text-[var(--text-secondary)]">
+                            {ticket.initials}
+                          </div>
+
+                          <span className="truncate text-[10px] font-medium text-[var(--text-secondary)]">
+                            {ticket.customer}
+                          </span>
+                        </div>
+
+                        <span className="flex shrink-0 items-center gap-1 text-[10px] text-[var(--text-muted)]">
+                          <Clock3 size={11} />
+                          {ticket.created}
+                        </span>
                       </div>
                     </div>
-                  </div>
-                ))}
+                  );
+                })}
 
                 {columnTickets.length === 0 && (
-                  <div className="rounded-md border border-dashed border-[#dfe4dc] px-3 py-8 text-center">
-                    <Ticket size={18} className="mx-auto text-[#a0a8a1]" />
-                    <p className="mt-2 text-[11px] text-[#89928b]">
-                      No tickets in this column
+                  <div className="rounded-xl border border-dashed border-[var(--border)] bg-[var(--surface)]/50 px-3 py-10 text-center">
+                    <Ticket
+                      size={20}
+                      className="mx-auto text-[var(--text-muted)]"
+                    />
+                    <p className="mt-2 text-xs font-medium text-[var(--text-secondary)]">
+                      No tickets here
+                    </p>
+                    <p className="mt-1 text-[10px] text-[var(--text-muted)]">
+                      Tickets will appear in this column.
                     </p>
                   </div>
                 )}
@@ -439,29 +492,25 @@ export default function TicketsPage() {
         })}
       </div>
 
-      {/* Selected ticket details */}
-
       {/* Ticket details drawer */}
       {isDetailsOpen && selectedTicket && (
         <div className="fixed inset-0 z-50">
-          {/* Backdrop */}
           <button
             type="button"
             aria-label="Close ticket details"
             onClick={() => setIsDetailsOpen(false)}
-            className="absolute inset-0 bg-black/30"
+            className="absolute inset-0 bg-black/40 backdrop-blur-[2px]"
           />
 
-          {/* Drawer */}
-          <aside className="absolute right-0 top-0 flex h-full w-full max-w-[460px] flex-col border-l border-[#e2e5dd] bg-white shadow-2xl">
-            {/* Header */}
-            <div className="flex items-start justify-between border-b border-[#e5e8e1] p-5">
-              <div>
-                <p className="text-[10px] font-medium uppercase tracking-wider text-[#89928b]">
+          <aside className="absolute right-0 top-0 flex h-full w-full max-w-[460px] flex-col border-l border-[var(--border)] bg-[var(--surface)] shadow-2xl">
+            {/* Drawer header */}
+            <div className="flex items-start justify-between border-b border-[var(--border)] p-5">
+              <div className="min-w-0">
+                <p className="text-[10px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
                   Ticket details / {selectedTicket.id}
                 </p>
 
-                <h2 className="mt-2 pr-4 text-lg font-semibold text-[#25352d]">
+                <h2 className="mt-2 pr-3 text-lg font-semibold leading-6 text-[var(--text-primary)]">
                   {selectedTicket.title}
                 </h2>
               </div>
@@ -470,81 +519,87 @@ export default function TicketsPage() {
                 type="button"
                 onClick={() => setIsDetailsOpen(false)}
                 aria-label="Close drawer"
-                className="rounded-md p-2 text-[#78837a] hover:bg-[#f2f3ee]"
+                className="rounded-lg p-2 text-[var(--text-secondary)] transition hover:bg-[var(--surface-muted)]"
               >
                 <X size={18} />
               </button>
             </div>
 
-            {/* Scrollable content */}
+            {/* Drawer content */}
             <div className="min-h-0 flex-1 space-y-6 overflow-y-auto p-5">
-              {/* Status and priority */}
               <div className="flex flex-wrap gap-2">
-                <span className="rounded-md bg-[#edf1e9] px-3 py-1.5 text-[11px] font-medium text-[#617653]">
+                <span className="inline-flex items-center gap-2 rounded-lg border border-[var(--border)] bg-[var(--surface-muted)] px-3 py-2 text-[11px] font-medium text-[var(--text-primary)]">
+                  <span
+                    className={`h-2 w-2 rounded-full ${statusDot[selectedTicket.status]}`}
+                  />
                   {selectedTicket.status}
                 </span>
 
                 <span
-                  className={`rounded-md px-3 py-1.5 text-[11px] font-medium ${priorityStyles[selectedTicket.priority]}`}
+                  className={`rounded-lg px-3 py-2 text-[11px] font-semibold ${priorityStyles[selectedTicket.priority]}`}
                 >
                   {selectedTicket.priority} priority
                 </span>
               </div>
 
               {/* Description */}
-              <div>
-                <h3 className="text-xs font-semibold text-[#354238]">
+              <section>
+                <h3 className="text-xs font-semibold text-[var(--text-primary)]">
                   Description
                 </h3>
-
-                <p className="mt-2 text-sm leading-6 text-[#69766e]">
+                <p className="mt-2 text-sm leading-6 text-[var(--text-secondary)]">
                   {selectedTicket.description}
                 </p>
-              </div>
+              </section>
 
-              {/* Customer information */}
-              <div className="border-t border-[#edf0ea] pt-5">
-                <h3 className="text-xs font-semibold text-[#354238]">
+              {/* Customer */}
+              <section className="border-t border-[var(--border)] pt-5">
+                <h3 className="text-xs font-semibold text-[var(--text-primary)]">
                   Customer information
                 </h3>
 
                 <div className="mt-4 flex items-center gap-3">
-                  <div className="flex h-10 w-10 items-center justify-center rounded-full bg-[#e9ede5] text-xs font-semibold text-[#526a58]">
+                  <div className="flex h-11 w-11 items-center justify-center rounded-full bg-[var(--surface-muted)] text-xs font-semibold text-[var(--text-secondary)]">
                     {selectedTicket.initials}
                   </div>
 
                   <div>
-                    <p className="text-sm font-medium text-[#354238]">
+                    <p className="text-sm font-semibold text-[var(--text-primary)]">
                       {selectedTicket.customer}
                     </p>
-
-                    <p className="mt-1 text-[11px] text-[#89928b]">Customer</p>
+                    <p className="mt-1 text-[11px] text-[var(--text-muted)]">
+                      Customer
+                    </p>
                   </div>
                 </div>
-              </div>
+              </section>
 
               {/* Ticket information */}
-              <div className="grid grid-cols-2 gap-4 border-t border-[#edf0ea] pt-5">
+              <section className="grid grid-cols-2 gap-4 border-t border-[var(--border)] pt-5">
                 <div>
-                  <p className="text-[10px] text-[#89928b]">Category</p>
-                  <p className="mt-1 text-xs font-medium text-[#354238]">
+                  <p className="text-[10px] text-[var(--text-muted)]">
+                    Category
+                  </p>
+                  <p className="mt-1.5 text-xs font-semibold text-[var(--text-primary)]">
                     {selectedTicket.category}
                   </p>
                 </div>
 
                 <div>
-                  <p className="text-[10px] text-[#89928b]">Created</p>
-                  <p className="mt-1 text-xs font-medium text-[#354238]">
+                  <p className="text-[10px] text-[var(--text-muted)]">
+                    Created
+                  </p>
+                  <p className="mt-1.5 text-xs font-semibold text-[var(--text-primary)]">
                     {selectedTicket.created}
                   </p>
                 </div>
-              </div>
+              </section>
 
-              {/* Status control */}
-              <div className="border-t border-[#edf0ea] pt-5">
+              {/* Status */}
+              <section className="border-t border-[var(--border)] pt-5">
                 <label
                   htmlFor="ticket-status"
-                  className="mb-2 block text-xs font-semibold text-[#354238]"
+                  className="mb-2 block text-xs font-semibold text-[var(--text-primary)]"
                 >
                   Ticket status
                 </label>
@@ -558,25 +613,24 @@ export default function TicketsPage() {
                         status: event.target.value as TicketStatus,
                       })
                     }
-                    className="w-full appearance-none rounded-md border border-[#e2e5dd] bg-[#fafbf8] px-3 py-3 pr-9 text-xs text-[#354238] outline-none focus:border-[#82977f]"
+                    className={`${fieldClass} appearance-none pr-9`}
                   >
                     <option value="Open">Open</option>
                     <option value="In Progress">In progress</option>
                     <option value="Resolved">Resolved</option>
                   </select>
-
                   <ChevronDown
                     size={14}
-                    className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-[#89928b]"
+                    className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-[var(--text-muted)]"
                   />
                 </div>
-              </div>
+              </section>
 
-              {/* Priority control */}
-              <div>
+              {/* Priority */}
+              <section>
                 <label
                   htmlFor="ticket-priority"
-                  className="mb-2 block text-xs font-semibold text-[#354238]"
+                  className="mb-2 block text-xs font-semibold text-[var(--text-primary)]"
                 >
                   Priority
                 </label>
@@ -590,26 +644,25 @@ export default function TicketsPage() {
                         priority: event.target.value as TicketPriority,
                       })
                     }
-                    className="w-full appearance-none rounded-md border border-[#e2e5dd] bg-[#fafbf8] px-3 py-3 pr-9 text-xs text-[#354238] outline-none focus:border-[#82977f]"
+                    className={`${fieldClass} appearance-none pr-9`}
                   >
                     <option value="Urgent">Urgent</option>
                     <option value="High">High</option>
                     <option value="Normal">Normal</option>
                     <option value="Low">Low</option>
                   </select>
-
                   <ChevronDown
                     size={14}
-                    className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-[#89928b]"
+                    className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-[var(--text-muted)]"
                   />
                 </div>
-              </div>
+              </section>
 
-              {/* Assignee control */}
-              <div>
+              {/* Assignee */}
+              <section>
                 <label
                   htmlFor="ticket-assignee"
-                  className="mb-2 block text-xs font-semibold text-[#354238]"
+                  className="mb-2 block text-xs font-semibold text-[var(--text-primary)]"
                 >
                   Assigned agent
                 </label>
@@ -617,7 +670,7 @@ export default function TicketsPage() {
                 <div className="relative">
                   <UserRound
                     size={14}
-                    className="absolute left-3 top-1/2 -translate-y-1/2 text-[#89928b]"
+                    className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[var(--text-muted)]"
                   />
 
                   <select
@@ -628,7 +681,7 @@ export default function TicketsPage() {
                         assignee: event.target.value,
                       })
                     }
-                    className="w-full appearance-none rounded-md border border-[#e2e5dd] bg-[#fafbf8] py-3 pl-9 pr-9 text-xs text-[#354238] outline-none focus:border-[#82977f]"
+                    className={`${fieldClass} appearance-none pl-9 pr-9`}
                   >
                     <option>Jordan Davis</option>
                     <option>Sarah Chen</option>
@@ -637,20 +690,21 @@ export default function TicketsPage() {
 
                   <ChevronDown
                     size={14}
-                    className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-[#89928b]"
+                    className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-[var(--text-muted)]"
                   />
                 </div>
-              </div>
+              </section>
             </div>
 
-            {/* Footer */}
-            <div className="border-t border-[#e5e8e1] p-4">
+            {/* Drawer footer */}
+            <div className="border-t border-[var(--border)] bg-[var(--surface)] p-4">
               <button
                 type="button"
                 onClick={() => setIsDetailsOpen(false)}
-                className="w-full rounded-md bg-[#243b32] py-3 text-xs font-medium text-white transition hover:bg-[#355345]"
+                className="flex w-full items-center justify-center gap-2 rounded-lg bg-[var(--brand)] py-3 text-xs font-semibold text-[var(--canvas)] transition hover:bg-[var(--brand-hover)]"
               >
                 Done
+                <ArrowUpRight size={14} />
               </button>
             </div>
           </aside>

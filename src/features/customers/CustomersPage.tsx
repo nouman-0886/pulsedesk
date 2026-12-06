@@ -11,6 +11,11 @@ import {
   CheckCircle2,
   Clock3,
   StickyNote,
+  ArrowUpRight,
+  X,
+  ShoppingBag,
+  DollarSign,
+  CalendarDays,
 } from "lucide-react";
 
 type Customer = {
@@ -102,10 +107,10 @@ const customers: Customer[] = [
 ];
 
 const tagStyles: Record<string, string> = {
-  VIP: "bg-[#f5efe2] text-[#96702e]",
-  Returning: "bg-[#edf1e9] text-[#617653]",
-  New: "bg-[#edf1f5] text-[#56718b]",
-  "At risk": "bg-[#f9e9e7] text-[#a7463f]",
+  VIP: "bg-[var(--surface-muted)] text-[var(--text-primary)]",
+  Returning: "bg-[var(--surface-muted)] text-[var(--text-secondary)]",
+  New: "bg-[var(--surface-muted)] text-[var(--text-secondary)]",
+  "At risk": "bg-[var(--surface-muted)] text-[var(--danger)]",
 };
 
 export default function CustomersPage() {
@@ -117,7 +122,6 @@ export default function CustomersPage() {
   const [notesByCustomer, setNotesByCustomer] = useState<
     Record<string, InternalNote[]>
   >({});
-
   const [noteDraft, setNoteDraft] = useState("");
 
   const filteredCustomers = useMemo(() => {
@@ -140,6 +144,12 @@ export default function CustomersPage() {
     filteredCustomers.find((customer) => customer.id === selectedId) ??
     filteredCustomers[0];
 
+  const activeCount = customers.filter(
+    (customer) => customer.status === "Active",
+  ).length;
+
+  const inactiveCount = customers.length - activeCount;
+
   function selectCustomer(id: string) {
     setSelectedId(id);
     setIsMobileProfileOpen(true);
@@ -150,7 +160,6 @@ export default function CustomersPage() {
     event.preventDefault();
 
     const noteText = noteDraft.trim();
-
     if (!noteText || !selectedCustomer) return;
 
     const newNote: InternalNote = {
@@ -175,399 +184,392 @@ export default function CustomersPage() {
     : [];
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 text-[var(--text-primary)]">
       {/* Page heading */}
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="text-xs font-medium text-[#89928b]">
-            WORKSPACE / CUSTOMERS
-          </p>
+          <div className="mb-2 flex items-center gap-2 text-[11px] font-medium tracking-wide text-[var(--text-muted)]">
+            <span>WORKSPACE</span>
+            <span>/</span>
+            <span>CUSTOMERS</span>
+          </div>
 
-          <h1 className="mt-2 text-2xl font-semibold tracking-tight text-[#25352d]">
+          <h1 className="text-2xl font-semibold tracking-tight">
             Customers
           </h1>
 
-          <p className="mt-1 text-sm text-[#7b857d]">
-            Understand your customers and their relationship with your business.
+          <p className="mt-1.5 text-sm text-[var(--text-secondary)]">
+            Manage relationships and understand customer activity.
           </p>
         </div>
 
-        <div className="flex items-center gap-2 rounded-md border border-[#e2e5dd] bg-white px-3 py-2 text-xs text-[#526056]">
+        <div className="flex items-center gap-2 rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3.5 py-2.5 text-xs text-[var(--text-secondary)]">
           <Users size={15} />
-          {customers.length} sample customers
+          <span>{customers.length} sample records</span>
         </div>
       </div>
 
-      {/* Overview statistics */}
+      {/* Statistics */}
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-        <div className="rounded-lg border border-[#e5e8e1] bg-white p-4">
-          <p className="text-xs text-[#89928b]">Total customers</p>
-          <p className="mt-2 text-2xl font-semibold text-[#25352d]">500</p>
-          <p className="mt-1 text-[11px] text-[#89928b]">
-            Across all customer segments
+        <div className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4">
+          <div className="flex items-center justify-between">
+            <p className="text-xs text-[var(--text-secondary)]">
+              Total customers
+            </p>
+            <Users size={17} className="text-[var(--text-muted)]" />
+          </div>
+          <p className="mt-3 text-2xl font-semibold tabular-nums">
+            {customers.length}
+          </p>
+          <p className="mt-1 text-[11px] text-[var(--text-muted)]">
+            Sample customer records
           </p>
         </div>
 
-        <div className="rounded-lg border border-[#e5e8e1] bg-white p-4">
-          <p className="text-xs text-[#89928b]">Active customers</p>
-          <p className="mt-2 text-2xl font-semibold text-[#25352d]">426</p>
-          <p className="mt-1 text-[11px] text-[#89928b]">
+        <div className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4">
+          <div className="flex items-center justify-between">
+            <p className="text-xs text-[var(--text-secondary)]">
+              Active customers
+            </p>
+            <CheckCircle2 size={17} className="text-[var(--success)]" />
+          </div>
+          <p className="mt-3 text-2xl font-semibold tabular-nums">
+            {activeCount}
+          </p>
+          <p className="mt-1 text-[11px] text-[var(--text-muted)]">
             Currently active accounts
           </p>
         </div>
 
-        <div className="rounded-lg border border-[#e5e8e1] bg-white p-4">
-          <p className="text-xs text-[#89928b]">Inactive customers</p>
-          <p className="mt-2 text-2xl font-semibold text-[#25352d]">74</p>
-          <p className="mt-1 text-[11px] text-[#89928b]">
+        <div className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4">
+          <div className="flex items-center justify-between">
+            <p className="text-xs text-[var(--text-secondary)]">
+              Inactive customers
+            </p>
+            <Clock3 size={17} className="text-[var(--warning)]" />
+          </div>
+          <p className="mt-3 text-2xl font-semibold tabular-nums">
+            {inactiveCount}
+          </p>
+          <p className="mt-1 text-[11px] text-[var(--text-muted)]">
             May need re-engagement
           </p>
         </div>
       </div>
 
-      {/* Customer directory */}
-      <div className="overflow-hidden rounded-lg border border-[#e2e5dd] bg-white">
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#e5e8e1] p-4">
+      {/* Main directory */}
+      <div className="overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--surface)]">
+        {/* Directory toolbar */}
+        <div className="flex flex-col gap-4 border-b border-[var(--border)] p-4 sm:flex-row sm:items-center sm:justify-between sm:px-5">
           <div>
-            <h2 className="text-sm font-semibold text-[#25352d]">
-              Customer directory
-            </h2>
-            <p className="mt-1 text-xs text-[#89928b]">
-              Search and manage customer records
+            <h2 className="text-sm font-semibold">Customer directory</h2>
+            <p className="mt-1 text-xs text-[var(--text-muted)]">
+              Browse customer profiles and account information
             </p>
           </div>
 
-          <div className="relative w-full sm:w-64">
+          <div className="relative w-full sm:max-w-[280px]">
             <Search
               size={15}
-              className="absolute left-3 top-1/2 -translate-y-1/2 text-[#89928b]"
+              className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--text-muted)]"
             />
-
             <input
               value={search}
               onChange={(event) => setSearch(event.target.value)}
-              placeholder="Search customers..."
+              placeholder="Search by name, email or ID..."
               aria-label="Search customers"
-              className="w-full rounded-md border border-[#e2e5dd] bg-[#fafbf8] py-2.5 pl-9 pr-3 text-xs outline-none focus:border-[#82977f]"
+              className="w-full rounded-lg border border-[var(--border)] bg-[var(--surface-muted)] py-2.5 pl-9 pr-3 text-xs text-[var(--text-primary)] outline-none transition focus:border-[var(--accent)]"
             />
           </div>
         </div>
 
         {/* Filters */}
-        <div className="flex gap-2 border-b border-[#edf0ea] px-4 py-3">
+        <div className="flex items-center gap-2 border-b border-[var(--border)] px-4 py-3 sm:px-5">
           {["All", "Active", "Inactive"].map((item) => (
             <button
               type="button"
               key={item}
               onClick={() => setFilter(item)}
-              className={`rounded-md px-3 py-1.5 text-xs font-medium ${
+              className={`rounded-lg px-3 py-2 text-xs font-medium transition ${
                 filter === item
-                  ? "bg-[#eaf0e7] text-[#355640]"
-                  : "text-[#78837a] hover:bg-[#f4f5f1]"
+                  ? "bg-[var(--brand)] text-white"
+                  : "text-[var(--text-secondary)] hover:bg-[var(--surface-muted)]"
               }`}
             >
               {item}
+              {item === "All" && (
+                <span className="ml-2 opacity-70">{customers.length}</span>
+              )}
             </button>
           ))}
         </div>
 
-        <div className="grid min-w-0 grid-cols-1 items-start xl:grid-cols-[minmax(0,1fr)_300px]">
-          {/* Customer table */}
+        <div className="grid min-w-0 grid-cols-1 items-start xl:grid-cols-[minmax(0,1fr)_320px]">
+          {/* Customer list */}
           <div
-            className={`min-w-0 overflow-x-auto ${
+            className={`min-w-0 ${
               isMobileProfileOpen ? "hidden xl:block" : "block"
             }`}
           >
-            <table className="w-full min-w-[620px] text-left">
-              <thead className="bg-[#fafbf8]">
-                <tr className="text-[10px] font-semibold uppercase tracking-wider text-[#89928b]">
-                  <th className="px-4 py-3">Customer</th>
-                  <th className="px-4 py-3">Status</th>
-                  <th className="px-4 py-3">Orders</th>
-                  <th className="px-4 py-3">Total spent</th>
-                </tr>
-              </thead>
+            <div className="overflow-x-auto">
+              <table className="w-full min-w-[620px] text-left">
+                <thead>
+                  <tr className="bg-[var(--surface-muted)] text-[10px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
+                    <th className="px-5 py-3.5">Customer</th>
+                    <th className="px-4 py-3.5">Status</th>
+                    <th className="px-4 py-3.5">Orders</th>
+                    <th className="px-4 py-3.5">Total spent</th>
+                    <th className="px-4 py-3.5"></th>
+                  </tr>
+                </thead>
 
-              <tbody>
-                {filteredCustomers.map((customer) => (
-                  <tr
-                    key={customer.id}
-                    onClick={() => selectCustomer(customer.id)}
-                    className={`cursor-pointer border-t border-[#edf0ea] transition-colors ${
-                      selectedCustomer?.id === customer.id
-                        ? "bg-[#f2f5ef]"
-                        : "hover:bg-[#fafbf8]"
-                    }`}
-                  >
-                    <td className="px-4 py-4">
-                      <div className="flex items-center gap-3">
-                        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#e9ede5] text-[11px] font-semibold text-[#526a58]">
-                          {customer.initials}
-                        </div>
+                <tbody>
+                  {filteredCustomers.map((customer) => {
+                    const isSelected = selectedCustomer?.id === customer.id;
 
-                        <div className="min-w-0">
-                          <p className="truncate text-xs font-semibold text-[#303b34]">
-                            {customer.name}
-                          </p>
-
-                          <p className="mt-1 truncate text-[11px] text-[#89928b]">
-                            {customer.email}
-                          </p>
-                        </div>
-                      </div>
-                    </td>
-
-                    <td className="px-4 py-4">
-                      <span
-                        className={`rounded px-2 py-1 text-[10px] font-medium ${
-                          customer.status === "Active"
-                            ? "bg-[#edf1e9] text-[#617653]"
-                            : "bg-[#f2f2ef] text-[#858b84]"
+                    return (
+                      <tr
+                        key={customer.id}
+                        onClick={() => selectCustomer(customer.id)}
+                        className={`cursor-pointer border-t border-[var(--border)] transition ${
+                          isSelected
+                            ? "bg-[var(--surface-muted)]"
+                            : "hover:bg-[var(--surface-muted)]"
                         }`}
                       >
-                        {customer.status}
-                      </span>
-                    </td>
+                        <td className="px-5 py-4">
+                          <div className="flex items-center gap-3">
+                            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[var(--surface-muted)] text-xs font-semibold text-[var(--text-primary)]">
+                              {customer.initials}
+                            </div>
 
-                    <td className="px-4 py-4 text-xs text-[#526056]">
-                      {customer.orders}
-                    </td>
+                            <div className="min-w-0">
+                              <p className="truncate text-xs font-semibold">
+                                {customer.name}
+                              </p>
+                              <p className="mt-1 truncate text-[11px] text-[var(--text-muted)]">
+                                {customer.email}
+                              </p>
+                            </div>
+                          </div>
+                        </td>
 
-                    <td className="px-4 py-4 text-xs font-medium text-[#354238]">
-                      {customer.spent}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+                        <td className="px-4 py-4">
+                          <span className="inline-flex items-center gap-1.5 text-[11px] text-[var(--text-secondary)]">
+                            <span
+                              className={`h-1.5 w-1.5 rounded-full ${
+                                customer.status === "Active"
+                                  ? "bg-[var(--success)]"
+                                  : "bg-[var(--text-muted)]"
+                              }`}
+                            />
+                            {customer.status}
+                          </span>
+                        </td>
+
+                        <td className="px-4 py-4 text-xs tabular-nums text-[var(--text-secondary)]">
+                          {customer.orders}
+                        </td>
+
+                        <td className="px-4 py-4 text-xs font-semibold tabular-nums">
+                          {customer.spent}
+                        </td>
+
+                        <td className="px-4 py-4">
+                          <ArrowUpRight
+                            size={15}
+                            className="text-[var(--text-muted)]"
+                          />
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
 
             {filteredCustomers.length === 0 && (
-              <div className="px-5 py-14 text-center">
+              <div className="px-5 py-16 text-center">
                 <Users
-                  size={22}
-                  className="mx-auto text-[#a0a8a1]"
+                  size={24}
+                  className="mx-auto text-[var(--text-muted)]"
                 />
-
-                <p className="mt-3 text-sm font-medium text-[#526056]">
+                <p className="mt-3 text-sm font-semibold">
                   No customers found
                 </p>
-
-                <p className="mt-1 text-xs text-[#89928b]">
+                <p className="mt-1 text-xs text-[var(--text-muted)]">
                   Try a different search or filter.
                 </p>
               </div>
             )}
+
+            <div className="flex items-center justify-between border-t border-[var(--border)] px-5 py-3">
+              <p className="text-[11px] text-[var(--text-muted)]">
+                Showing {filteredCustomers.length} of {customers.length} records
+              </p>
+              <span className="text-[11px] text-[var(--text-muted)]">
+                Customer directory
+              </span>
+            </div>
           </div>
 
           {/* Customer profile */}
           <aside
-            className={`${
+            className={`min-w-0 border-l border-[var(--border)] bg-[var(--surface)] ${
               isMobileProfileOpen ? "block" : "hidden"
-            } h-[calc(100dvh-240px)] min-h-0 self-start overflow-y-auto border-l border-[#e5e8e1] xl:block`}
+            } xl:sticky xl:top-0 xl:block`}
           >
             {selectedCustomer ? (
-              <div className="p-5">
+              <div className="max-h-[calc(100dvh-190px)] overflow-y-auto">
                 {/* Profile header */}
-                <div className="flex items-center justify-between gap-2">
-                  <p className="text-xs font-semibold text-[#354238]">
-                    Customer profile
-                  </p>
-
-                  <div className="flex items-center gap-2">
-                    <span className="text-[10px] text-[#89928b]">
-                      {selectedCustomer.id}
-                    </span>
-
+                <div className="border-b border-[var(--border)] p-5">
+                  <div className="flex items-center justify-between">
+                    <p className="text-xs font-semibold">Customer profile</p>
                     <button
                       type="button"
                       onClick={() => setIsMobileProfileOpen(false)}
-                      className="rounded-md border border-[#e2e5dd] px-3 py-1.5 text-xs text-[#526056] hover:bg-[#f2f3ee] xl:hidden"
+                      aria-label="Back to customer list"
+                      className="rounded-lg p-2 text-[var(--text-muted)] hover:bg-[var(--surface-muted)] xl:hidden"
                     >
-                      ← Back
+                      <X size={17} />
                     </button>
                   </div>
-                </div>
 
-                {/* Customer identity */}
-                <div className="mt-6 flex flex-col items-center text-center">
-                  <div className="flex h-16 w-16 items-center justify-center rounded-full bg-[#e9ede5] text-lg font-semibold text-[#526a58]">
-                    {selectedCustomer.initials}
+                  <div className="mt-6 flex items-center gap-3">
+                    <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-[var(--surface-muted)] text-base font-semibold">
+                      {selectedCustomer.initials}
+                    </div>
+
+                    <div className="min-w-0">
+                      <h3 className="truncate text-sm font-semibold">
+                        {selectedCustomer.name}
+                      </h3>
+                      <p className="mt-1 truncate text-[11px] text-[var(--text-muted)]">
+                        {selectedCustomer.company}
+                      </p>
+                      <p className="mt-1 text-[10px] text-[var(--text-muted)]">
+                        {selectedCustomer.id}
+                      </p>
+                    </div>
                   </div>
 
-                  <h3 className="mt-3 text-sm font-semibold text-[#25352d]">
-                    {selectedCustomer.name}
-                  </h3>
-
-                  <p className="mt-1 text-xs text-[#89928b]">
-                    {selectedCustomer.company}
-                  </p>
-
-                  <div className="mt-3 flex flex-wrap justify-center gap-1.5">
+                  <div className="mt-4 flex flex-wrap gap-2">
                     {selectedCustomer.tags.map((tag) => (
                       <span
                         key={tag}
-                        className={`rounded px-2 py-1 text-[10px] font-medium ${tagStyles[tag]}`}
+                        className={`rounded-md px-2.5 py-1 text-[10px] font-medium ${tagStyles[tag]}`}
                       >
                         {tag}
                       </span>
                     ))}
+                    <span className="rounded-md bg-[var(--surface-muted)] px-2.5 py-1 text-[10px] text-[var(--text-secondary)]">
+                      {selectedCustomer.status}
+                    </span>
                   </div>
                 </div>
 
-                {/* Contact details */}
-                <div className="mt-6 space-y-4 border-t border-[#edf0ea] pt-5">
-                  <div className="flex items-start gap-3">
-                    <Mail
-                      size={15}
-                      className="mt-0.5 text-[#89928b]"
-                    />
-
-                    <div className="min-w-0">
-                      <p className="text-[10px] text-[#89928b]">
-                        Email
-                      </p>
-
-                      <p className="mt-1 break-all text-xs text-[#354238]">
-                        {selectedCustomer.email}
-                      </p>
+                {/* Customer metrics */}
+                <div className="grid grid-cols-2 gap-2 border-b border-[var(--border)] p-4">
+                  <div className="rounded-xl bg-[var(--surface-muted)] p-3">
+                    <div className="flex items-center gap-2 text-[var(--text-muted)]">
+                      <ShoppingBag size={13} />
+                      <span className="text-[10px]">Orders</span>
                     </div>
-                  </div>
-
-                  <div className="flex items-start gap-3">
-                    <MapPin
-                      size={15}
-                      className="mt-0.5 text-[#89928b]"
-                    />
-
-                    <div>
-                      <p className="text-[10px] text-[#89928b]">
-                        Location
-                      </p>
-
-                      <p className="mt-1 text-xs text-[#354238]">
-                        {selectedCustomer.location}
-                      </p>
-                    </div>
-                  </div>
-
-                  <div className="flex items-start gap-3">
-                    <UserRound
-                      size={15}
-                      className="mt-0.5 text-[#89928b]"
-                    />
-
-                    <div>
-                      <p className="text-[10px] text-[#89928b]">
-                        Customer since
-                      </p>
-
-                      <p className="mt-1 text-xs text-[#354238]">
-                        {selectedCustomer.joined}
-                      </p>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Customer statistics */}
-                <div className="mt-6 grid grid-cols-2 gap-2 border-t border-[#edf0ea] pt-5">
-                  <div className="rounded-md bg-[#fafbf8] p-3">
-                    <p className="text-[10px] text-[#89928b]">
-                      Orders
-                    </p>
-
-                    <p className="mt-1 text-lg font-semibold text-[#25352d]">
+                    <p className="mt-2 text-lg font-semibold">
                       {selectedCustomer.orders}
                     </p>
                   </div>
 
-                  <div className="rounded-md bg-[#fafbf8] p-3">
-                    <p className="text-[10px] text-[#89928b]">
-                      Total spent
-                    </p>
-
-                    <p className="mt-1 text-lg font-semibold text-[#25352d]">
+                  <div className="rounded-xl bg-[var(--surface-muted)] p-3">
+                    <div className="flex items-center gap-2 text-[var(--text-muted)]">
+                      <DollarSign size={13} />
+                      <span className="text-[10px]">Total spent</span>
+                    </div>
+                    <p className="mt-2 text-lg font-semibold">
                       {selectedCustomer.spent}
                     </p>
                   </div>
                 </div>
 
-                {/* Activity timeline */}
-                <div className="mt-6 border-t border-[#edf0ea] pt-5">
-                  <div className="flex items-center justify-between">
-                    <p className="text-xs font-semibold text-[#354238]">
-                      Recent activity
-                    </p>
+                {/* Contact details */}
+                <div className="space-y-4 border-b border-[var(--border)] p-5">
+                  <h4 className="text-[10px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
+                    Contact information
+                  </h4>
 
-                    <span className="text-[10px] text-[#89928b]">
-                      Sample activity
-                    </span>
+                  <div className="flex gap-3">
+                    <Mail size={15} className="mt-0.5 text-[var(--text-muted)]" />
+                    <div className="min-w-0">
+                      <p className="text-[10px] text-[var(--text-muted)]">Email address</p>
+                      <p className="mt-1 break-all text-xs">{selectedCustomer.email}</p>
+                    </div>
+                  </div>
+
+                  <div className="flex gap-3">
+                    <MapPin size={15} className="mt-0.5 text-[var(--text-muted)]" />
+                    <div>
+                      <p className="text-[10px] text-[var(--text-muted)]">Location</p>
+                      <p className="mt-1 text-xs">{selectedCustomer.location}</p>
+                    </div>
+                  </div>
+
+                  <div className="flex gap-3">
+                    <CalendarDays size={15} className="mt-0.5 text-[var(--text-muted)]" />
+                    <div>
+                      <p className="text-[10px] text-[var(--text-muted)]">Customer since</p>
+                      <p className="mt-1 text-xs">{selectedCustomer.joined}</p>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Activity */}
+                <div className="border-b border-[var(--border)] p-5">
+                  <div className="flex items-center justify-between">
+                    <h4 className="text-xs font-semibold">Recent activity</h4>
+                    <span className="text-[10px] text-[var(--text-muted)]">Sample data</span>
                   </div>
 
                   <div className="mt-5 space-y-5">
                     <div className="flex gap-3">
-                      <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#edf1e9]">
-                        <CheckCircle2
-                          size={13}
-                          className="text-[#617653]"
-                        />
+                      <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[var(--surface-muted)]">
+                        <CheckCircle2 size={14} className="text-[var(--success)]" />
                       </div>
-
                       <div>
-                        <p className="text-xs font-medium text-[#354238]">
-                          Support conversation resolved
-                        </p>
-
-                        <p className="mt-1 text-[11px] leading-4 text-[#89928b]">
+                        <p className="text-xs font-medium">Support conversation resolved</p>
+                        <p className="mt-1 text-[11px] leading-5 text-[var(--text-muted)]">
                           Customer conversation marked as resolved.
                         </p>
-
-                        <p className="mt-1 text-[10px] text-[#a0a8a1]">
+                        <p className="mt-1 text-[10px] text-[var(--text-muted)]">
                           Today · 10:42 AM
                         </p>
                       </div>
                     </div>
 
                     <div className="flex gap-3">
-                      <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#f5efe2]">
-                        <MessageCircle
-                          size={13}
-                          className="text-[#96702e]"
-                        />
+                      <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[var(--surface-muted)]">
+                        <MessageCircle size={14} className="text-[var(--text-secondary)]" />
                       </div>
-
                       <div>
-                        <p className="text-xs font-medium text-[#354238]">
-                          Customer interaction
-                        </p>
-
-                        <p className="mt-1 text-[11px] leading-4 text-[#89928b]">
+                        <p className="text-xs font-medium">Customer interaction</p>
+                        <p className="mt-1 text-[11px] leading-5 text-[var(--text-muted)]">
                           Customer contacted the support team.
                         </p>
-
-                        <p className="mt-1 text-[10px] text-[#a0a8a1]">
+                        <p className="mt-1 text-[10px] text-[var(--text-muted)]">
                           Yesterday · 3:18 PM
                         </p>
                       </div>
                     </div>
 
                     <div className="flex gap-3">
-                      <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#edf1f5]">
-                        <UserRound
-                          size={13}
-                          className="text-[#56718b]"
-                        />
+                      <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[var(--surface-muted)]">
+                        <UserRound size={14} className="text-[var(--text-secondary)]" />
                       </div>
-
                       <div>
-                        <p className="text-xs font-medium text-[#354238]">
-                          Customer account created
-                        </p>
-
-                        <p className="mt-1 text-[11px] leading-4 text-[#89928b]">
+                        <p className="text-xs font-medium">Customer account created</p>
+                        <p className="mt-1 text-[11px] leading-5 text-[var(--text-muted)]">
                           Customer was added to the workspace.
                         </p>
-
-                        <p className="mt-1 text-[10px] text-[#a0a8a1]">
+                        <p className="mt-1 text-[10px] text-[var(--text-muted)]">
                           {selectedCustomer.joined}
                         </p>
                       </div>
@@ -576,90 +578,68 @@ export default function CustomersPage() {
                 </div>
 
                 {/* Internal notes */}
-                <div className="mt-6 border-t border-[#edf0ea] pt-5">
-                  <div className="flex items-center justify-between">
+                <div className="p-5">
+                  <div className="flex items-center justify-between gap-2">
                     <div className="flex items-center gap-2">
-                      <StickyNote
-                        size={15}
-                        className="text-[#617653]"
-                      />
-
-                      <p className="text-xs font-semibold text-[#354238]">
-                        Internal notes
-                      </p>
+                      <StickyNote size={15} className="text-[var(--text-secondary)]" />
+                      <h4 className="text-xs font-semibold">Internal notes</h4>
                     </div>
-
-                    <span className="rounded bg-[#f2f3ee] px-2 py-1 text-[9px] font-medium text-[#78837a]">
+                    <span className="rounded-md bg-[var(--surface-muted)] px-2 py-1 text-[9px] font-semibold tracking-wide text-[var(--text-secondary)]">
                       TEAM ONLY
                     </span>
                   </div>
 
-                  <p className="mt-2 text-[11px] leading-4 text-[#89928b]">
-                    Private information visible only to your support team.
+                  <p className="mt-2 text-[11px] leading-5 text-[var(--text-muted)]">
+                    Private notes visible only to your support team.
                   </p>
 
-                  {/* Add note form */}
                   <form onSubmit={handleAddNote} className="mt-4">
-                    <label
-                      htmlFor="customer-note"
-                      className="mb-2 block text-[11px] font-medium text-[#526056]"
-                    >
-                      Write a note
-                    </label>
-
                     <textarea
-                      id="customer-note"
                       value={noteDraft}
-                      onChange={(event) =>
-                        setNoteDraft(event.target.value)
-                      }
+                      onChange={(event) => setNoteDraft(event.target.value)}
                       placeholder="Write an internal note..."
                       rows={3}
-                      className="w-full resize-none rounded-md border border-[#e2e5dd] bg-[#fafbf8] p-3 text-xs text-[#354238] outline-none placeholder:text-[#a0a8a1] focus:border-[#82977f]"
+                      className="w-full resize-none rounded-lg border border-[var(--border)] bg-[var(--surface-muted)] p-3 text-xs leading-5 text-[var(--text-primary)] outline-none placeholder:text-[var(--text-muted)] focus:border-[var(--accent)]"
                     />
 
                     <div className="mt-2 flex justify-end">
                       <button
                         type="submit"
                         disabled={!noteDraft.trim()}
-                        className="rounded-md bg-[#243b32] px-3 py-2 text-[11px] font-medium text-white transition hover:bg-[#355345] disabled:cursor-not-allowed disabled:opacity-40"
+                        className="rounded-lg bg-[var(--brand)] px-4 py-2.5 text-[11px] font-semibold text-white transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40"
                       >
                         Add note
                       </button>
                     </div>
                   </form>
 
-                  {/* Notes list */}
                   <div className="mt-4 space-y-3">
                     {customerNotes.length > 0 ? (
                       [...customerNotes].reverse().map((note) => (
                         <div
                           key={note.id}
-                          className="rounded-md border border-[#e5e8e1] bg-[#fafbf8] p-3"
+                          className="rounded-lg border border-[var(--border)] bg-[var(--surface-muted)] p-3"
                         >
-                          <p className="whitespace-pre-wrap break-words text-xs leading-5 text-[#526056]">
+                          <p className="whitespace-pre-wrap break-words text-xs leading-5">
                             {note.text}
                           </p>
-
-                          <div className="mt-3 flex items-center gap-1.5 text-[10px] text-[#a0a8a1]">
+                          <div className="mt-3 flex items-center gap-1.5 text-[10px] text-[var(--text-muted)]">
                             <Clock3 size={11} />
                             {note.createdAt}
                           </div>
                         </div>
                       ))
                     ) : (
-                      <div className="rounded-md border border-dashed border-[#e2e5dd] px-3 py-5 text-center">
+                      <div className="rounded-lg border border-dashed border-[var(--border)] px-3 py-5 text-center">
                         <StickyNote
                           size={18}
-                          className="mx-auto text-[#a0a8a1]"
+                          className="mx-auto text-[var(--text-muted)]"
                         />
-
-                        <p className="mt-2 text-[11px] text-[#89928b]">
-                          No internal notes yet.
+                        <p className="mt-2 text-[11px] font-medium">
+                          No internal notes yet
                         </p>
-
-                        <p className="mt-1 text-[10px] text-[#a0a8a1]">
-                          Add a note to keep your team informed.
+                        <p className="mt-1 text-[10px] text-[var(--text-muted)]">
+                          Notes added by your team will appear here.
                         </p>
                       </div>
                     )}
@@ -667,18 +647,11 @@ export default function CustomersPage() {
                 </div>
               </div>
             ) : (
-              <div className="flex h-full min-h-[300px] items-center justify-center p-5 text-center">
+              <div className="flex min-h-[400px] items-center justify-center p-6 text-center">
                 <div>
-                  <UserRound
-                    size={22}
-                    className="mx-auto text-[#a0a8a1]"
-                  />
-
-                  <p className="mt-3 text-sm font-medium text-[#526056]">
-                    Select a customer
-                  </p>
-
-                  <p className="mt-1 text-xs text-[#89928b]">
+                  <UserRound size={24} className="mx-auto text-[var(--text-muted)]" />
+                  <p className="mt-3 text-sm font-semibold">Select a customer</p>
+                  <p className="mt-1 text-xs text-[var(--text-muted)]">
                     Choose a record to view its profile.
                   </p>
                 </div>
