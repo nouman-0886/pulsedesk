@@ -1,5 +1,5 @@
 
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import type { FormEvent } from "react";
 import {
   ArrowLeft,
@@ -9,7 +9,6 @@ import {
   Clock3,
   Inbox,
   Mail,
-  MessageCircle,
   Search,
   Send,
   UserRound,
@@ -225,21 +224,18 @@ export default function InboxPage() {
     });
   }, [conversations, search, filter]);
 
-  useEffect(() => {
-    const selectedIsVisible = filteredConversations.some(
-      (conversation) => conversation.id === selectedId
-    );
+  // Derive the active conversation instead of syncing state in an effect:
+  // if the current selection is filtered out, fall back to the first match.
+  const activeId = filteredConversations.some(
+    (conversation) => conversation.id === selectedId
+  )
+    ? selectedId
+    : filteredConversations[0]?.id ?? "";
 
-    if (!selectedIsVisible) {
-      setSelectedId(filteredConversations[0]?.id ?? "");
-      if (!filteredConversations.length) {
-        setIsMobileChatOpen(false);
-      }
-    }
-  }, [filteredConversations, selectedId]);
+  const isChatVisible = isMobileChatOpen && filteredConversations.length > 0;
 
   const selectedConversation = conversations.find(
-    (conversation) => conversation.id === selectedId
+    (conversation) => conversation.id === activeId
   );
 
   const openCount = conversations.filter(
@@ -289,12 +285,12 @@ export default function InboxPage() {
   }
 
   return (
-    <div className="flex h-[calc(100dvh-110px)] min-h-[560px] min-w-0 overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface)] shadow-[var(--shadow-sm)]">
+    <div className="pd-surface flex h-[calc(100dvh-110px)] min-h-[560px] min-w-0 overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface)] shadow-[var(--shadow-sm)]">
 
       {/* CONVERSATION SIDEBAR */}
       <aside
         className={`${
-          isMobileChatOpen ? "hidden lg:flex" : "flex"
+          isChatVisible ? "hidden lg:flex" : "flex"
         } w-full shrink-0 flex-col border-r border-[var(--border)] bg-[var(--surface)] lg:w-[290px] xl:w-[320px]`}
       >
         {/* Sidebar heading */}
@@ -310,14 +306,14 @@ export default function InboxPage() {
                   <h2 className="text-[16px] font-semibold tracking-[-0.5px] text-[var(--text-primary)]">
                     Inbox
                   </h2>
-                  <p className="mt-0.5 text-[10px] text-[var(--text-muted)]">
+                  <p className="mt-0.5 text-[12px] text-[var(--text-muted)]">
                     Customer conversations
                   </p>
                 </div>
               </div>
             </div>
 
-            <span className="rounded-lg border border-[var(--border)] px-2.5 py-1.5 text-[10px] font-medium text-[var(--text-secondary)]">
+            <span className="rounded-lg border border-[var(--border)] px-2.5 py-1.5 text-[12px] font-medium text-[var(--text-secondary)]">
               {conversations.length} total
             </span>
           </div>
@@ -325,7 +321,7 @@ export default function InboxPage() {
           {/* Conversation summary */}
           <div className="mt-5 grid grid-cols-2 gap-2">
             <div className="rounded-xl border border-[var(--border)] bg-[var(--surface-muted)]/60 p-3">
-              <div className="flex items-center gap-1.5 text-[10px] text-[var(--text-secondary)]">
+              <div className="flex items-center gap-1.5 text-[12px] text-[var(--text-secondary)]">
                 <span className="h-1.5 w-1.5 rounded-full bg-[var(--success)]" />
                 Open
               </div>
@@ -335,7 +331,7 @@ export default function InboxPage() {
             </div>
 
             <div className="rounded-xl border border-[var(--border)] bg-[var(--surface-muted)]/60 p-3">
-              <div className="flex items-center gap-1.5 text-[10px] text-[var(--text-secondary)]">
+              <div className="flex items-center gap-1.5 text-[12px] text-[var(--text-secondary)]">
                 <span className="h-1.5 w-1.5 rounded-full bg-[var(--warning)]" />
                 Pending
               </div>
@@ -357,7 +353,7 @@ export default function InboxPage() {
               onChange={(event) => setSearch(event.target.value)}
               placeholder="Search conversations..."
               aria-label="Search conversations"
-              className="w-full rounded-xl border border-[var(--border)] bg-[var(--canvas)] py-3 pl-10 pr-9 text-[11px] text-[var(--text-primary)] outline-none transition placeholder:text-[var(--text-muted)] focus:border-[var(--accent)] focus:ring-2 focus:ring-[var(--brand-soft)]"
+              className="w-full rounded-xl border border-[var(--border)] bg-[var(--canvas)] py-3 pl-10 pr-9 text-[13px] text-[var(--text-primary)] outline-none transition placeholder:text-[var(--text-muted)] focus:border-[var(--accent)] focus:ring-2 focus:ring-[var(--brand-soft)]"
             />
 
             {search && (
@@ -379,7 +375,7 @@ export default function InboxPage() {
                 type="button"
                 key={item}
                 onClick={() => setFilter(item)}
-                className={`flex-1 rounded-lg px-1 py-2 text-[10px] font-semibold transition-all duration-200 ${
+                className={`flex-1 rounded-lg px-1 py-2 text-[12px] font-semibold transition-all duration-200 ${
                   filter === item
                     ? "bg-[var(--surface)] text-[var(--brand)] shadow-sm"
                     : "text-[var(--text-muted)] hover:text-[var(--text-primary)]"
@@ -393,11 +389,11 @@ export default function InboxPage() {
 
         {/* Conversation list header */}
         <div className="flex items-center justify-between border-y border-[var(--border)] px-4 py-3 sm:px-5">
-          <p className="text-[9px] font-semibold uppercase tracking-[1.1px] text-[var(--text-muted)]">
+          <p className="text-[11px] font-semibold uppercase tracking-[1.1px] text-[var(--text-muted)]">
             Recent conversations
           </p>
 
-          <span className="text-[10px] text-[var(--text-muted)]">
+          <span className="text-[12px] text-[var(--text-muted)]">
             {filteredConversations.length} results
           </span>
         </div>
@@ -405,7 +401,7 @@ export default function InboxPage() {
         {/* Conversation list */}
         <div className="min-h-0 flex-1 overflow-y-auto">
           {filteredConversations.map((conversation) => {
-            const active = selectedId === conversation.id;
+            const active = activeId === conversation.id;
 
             return (
               <button
@@ -427,7 +423,7 @@ export default function InboxPage() {
                 )}
 
                 <div className="flex items-start gap-3">
-                  <div className="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-[var(--border)] bg-[var(--surface-muted)] text-[10px] font-semibold text-[var(--text-secondary)]">
+                  <div className="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-[var(--border)] bg-[var(--surface-muted)] text-[12px] font-semibold text-[var(--text-secondary)]">
                     {conversation.initials}
 
                     {conversation.status === "Open" && (
@@ -441,28 +437,28 @@ export default function InboxPage() {
                         {conversation.name}
                       </p>
 
-                      <span className="shrink-0 text-[9px] text-[var(--text-muted)]">
+                      <span className="shrink-0 text-[11px] text-[var(--text-muted)]">
                         {conversation.time}
                       </span>
                     </div>
 
-                    <p className="mt-1 truncate text-[11px] font-medium text-[var(--text-secondary)]">
+                    <p className="mt-1 truncate text-[13px] font-medium text-[var(--text-secondary)]">
                       {conversation.subject}
                     </p>
 
-                    <p className="mt-1.5 truncate text-[10px] leading-4 text-[var(--text-muted)]">
+                    <p className="mt-1.5 truncate text-[12px] leading-4 text-[var(--text-muted)]">
                       {conversation.preview}
                     </p>
 
                     <div className="mt-3 flex items-center justify-between gap-2">
                       <span
-                        className={`rounded-md px-2 py-1 text-[9px] font-semibold ${priorityStyles[conversation.priority]}`}
+                        className={`rounded-md px-2 py-1 text-[11px] font-semibold ${priorityStyles[conversation.priority]}`}
                       >
                         {conversation.priority}
                       </span>
 
                       <span
-                        className={`rounded-md px-2 py-1 text-[9px] font-medium ${statusStyles[conversation.status]}`}
+                        className={`rounded-md px-2 py-1 text-[11px] font-medium ${statusStyles[conversation.status]}`}
                       >
                         {conversation.status}
                       </span>
@@ -482,7 +478,7 @@ export default function InboxPage() {
               <p className="text-[12px] font-semibold text-[var(--text-primary)]">
                 No conversations found
               </p>
-              <p className="mt-1 text-[10px] text-[var(--text-muted)]">
+              <p className="mt-1 text-[12px] text-[var(--text-muted)]">
                 Try another search or filter.
               </p>
             </div>
@@ -493,7 +489,7 @@ export default function InboxPage() {
       {/* CHAT WORKSPACE */}
       <main
         className={`${
-          isMobileChatOpen ? "flex" : "hidden lg:flex"
+          isChatVisible ? "flex" : "hidden lg:flex"
         } min-h-0 min-w-0 flex-1 flex-col bg-[var(--canvas)]`}
       >
         {selectedConversation ? (
@@ -510,7 +506,7 @@ export default function InboxPage() {
                   <ArrowLeft size={18} />
                 </button>
 
-                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-[var(--border)] bg-[var(--brand-soft)] text-[11px] font-semibold text-[var(--brand)]">
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-[var(--border)] bg-[var(--brand-soft)] text-[13px] font-semibold text-[var(--brand)]">
                   {selectedConversation.initials}
                 </div>
 
@@ -521,13 +517,13 @@ export default function InboxPage() {
                     </h2>
 
                     <span
-                      className={`rounded-md px-2 py-1 text-[9px] font-semibold ${statusStyles[selectedConversation.status]}`}
+                      className={`rounded-md px-2 py-1 text-[11px] font-semibold ${statusStyles[selectedConversation.status]}`}
                     >
                       {selectedConversation.status}
                     </span>
                   </div>
 
-                  <p className="mt-1 truncate text-[10px] text-[var(--text-muted)]">
+                  <p className="mt-1 truncate text-[12px] text-[var(--text-muted)]">
                     {selectedConversation.email}
                   </p>
                 </div>
@@ -535,7 +531,7 @@ export default function InboxPage() {
 
               <div className="flex shrink-0 items-center gap-2">
                 <span
-                  className={`hidden rounded-md px-2.5 py-1.5 text-[9px] font-semibold sm:inline-flex ${priorityStyles[selectedConversation.priority]}`}
+                  className={`hidden rounded-md px-2.5 py-1.5 text-[11px] font-semibold sm:inline-flex ${priorityStyles[selectedConversation.priority]}`}
                 >
                   {selectedConversation.priority} priority
                 </span>
@@ -550,7 +546,7 @@ export default function InboxPage() {
                           : "Resolved",
                     })
                   }
-                  className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--brand)] px-3.5 py-2.5 text-[10px] font-semibold text-white transition hover:opacity-90"
+                  className="inline-flex items-center gap-1.5 rounded-lg pd-button pd-button-primary px-3.5 py-2.5 text-[12px] font-semibold text-[var(--text-inverse)] transition"
                 >
                   <Check size={13} />
                   <span className="hidden sm:inline">
@@ -564,22 +560,22 @@ export default function InboxPage() {
 
             {/* Conversation metadata */}
             <div className="flex shrink-0 flex-wrap items-center gap-x-5 gap-y-2 border-b border-[var(--border)] bg-[var(--surface)] px-5 py-3 sm:px-7">
-              <span className="inline-flex items-center gap-1.5 text-[10px] text-[var(--text-secondary)]">
+              <span className="inline-flex items-center gap-1.5 text-[12px] text-[var(--text-secondary)]">
                 <Mail size={13} />
                 {selectedConversation.channel}
               </span>
 
-              <span className="inline-flex items-center gap-1.5 text-[10px] text-[var(--text-secondary)]">
+              <span className="inline-flex items-center gap-1.5 text-[12px] text-[var(--text-secondary)]">
                 <Circle size={9} />
                 {selectedConversation.status}
               </span>
 
-              <span className="inline-flex items-center gap-1.5 text-[10px] text-[var(--text-secondary)]">
+              <span className="inline-flex items-center gap-1.5 text-[12px] text-[var(--text-secondary)]">
                 <Clock3 size={13} />
                 {selectedConversation.id}
               </span>
 
-              <span className="ml-auto hidden text-[10px] text-[var(--text-muted)] sm:inline">
+              <span className="ml-auto hidden text-[12px] text-[var(--text-muted)] sm:inline">
                 Assigned to {selectedConversation.agent}
               </span>
             </div>
@@ -589,7 +585,7 @@ export default function InboxPage() {
               <div className="mb-8 flex items-center justify-center">
                 <div className="flex items-center gap-3">
                   <span className="h-px w-8 bg-[var(--border-strong)]" />
-                  <span className="rounded-full border border-[var(--border)] bg-[var(--surface)] px-4 py-1.5 text-[9px] font-medium text-[var(--text-muted)]">
+                  <span className="rounded-full border border-[var(--border)] bg-[var(--surface)] px-4 py-1.5 text-[11px] font-medium text-[var(--text-muted)]">
                     Conversation history
                   </span>
                   <span className="h-px w-8 bg-[var(--border-strong)]" />
@@ -607,18 +603,18 @@ export default function InboxPage() {
                 >
                   <div className="mb-2 flex items-center gap-2 px-1">
                     {message.sender === "customer" && (
-                      <div className="flex h-6 w-6 items-center justify-center rounded-full bg-[var(--brand-soft)] text-[8px] font-semibold text-[var(--brand)]">
+                      <div className="flex h-6 w-6 items-center justify-center rounded-full bg-[var(--brand-soft)] text-[11px] font-semibold text-[var(--brand)]">
                         {selectedConversation.initials}
                       </div>
                     )}
 
-                    <span className="text-[10px] font-semibold text-[var(--text-secondary)]">
+                    <span className="text-[12px] font-semibold text-[var(--text-secondary)]">
                       {message.sender === "agent"
                         ? "You"
                         : selectedConversation.name}
                     </span>
 
-                    <span className="text-[9px] text-[var(--text-muted)]">
+                    <span className="text-[11px] text-[var(--text-muted)]">
                       {message.time}
                     </span>
                   </div>
@@ -626,7 +622,7 @@ export default function InboxPage() {
                   <div
                     className={`max-w-[90%] rounded-2xl px-4 py-3.5 shadow-[var(--shadow-sm)] sm:max-w-[76%] ${
                       message.sender === "agent"
-                        ? "rounded-tr-md bg-[var(--brand)] text-white"
+                        ? "rounded-tr-md bg-[var(--brand)] text-[var(--text-inverse)]"
                         : "rounded-tl-md border border-[var(--border)] bg-[var(--surface)] text-[var(--text-primary)]"
                     }`}
                   >
@@ -636,7 +632,7 @@ export default function InboxPage() {
                   </div>
 
                   {message.sender === "agent" && (
-                    <span className="mt-2 inline-flex items-center gap-1 px-1 text-[9px] text-[var(--text-muted)]">
+                    <span className="mt-2 inline-flex items-center gap-1 px-1 text-[11px] text-[var(--text-muted)]">
                       <CheckCheck size={12} />
                       Sent
                     </span>
@@ -650,7 +646,7 @@ export default function InboxPage() {
               onSubmit={sendReply}
               className="shrink-0 border-t border-[var(--border)] bg-[var(--surface)] px-4 py-4 sm:px-6 sm:py-5"
             >
-              <div className="rounded-xl border border-[var(--border)] bg-[var(--canvas)] p-3.5 transition focus-within:border-[var(--accent)] focus-within:bg-[var(--surface)] focus-within:shadow-[0_0_0_3px_var(--brand-soft)]">
+              <div className="pd-surface rounded-xl border border-[var(--border)] bg-[var(--canvas)] p-3.5 transition focus-within:border-[var(--accent)] focus-within:bg-[var(--surface)] focus-within:shadow-[0_0_0_3px_var(--brand-soft)]">
                 <textarea
                   value={reply}
                   onChange={(event) => setReply(event.target.value)}
@@ -661,14 +657,14 @@ export default function InboxPage() {
                 />
 
                 <div className="flex items-center justify-between gap-3 border-t border-[var(--border)] pt-2.5">
-                  <span className="min-w-0 truncate text-[9px] text-[var(--text-muted)]">
+                  <span className="min-w-0 truncate text-[11px] text-[var(--text-muted)]">
                     Replying to {selectedConversation.name}
                   </span>
 
                   <button
                     type="submit"
                     disabled={!reply.trim()}
-                    className="inline-flex shrink-0 items-center gap-2 rounded-lg bg-[var(--brand)] px-4 py-2.5 text-[10px] font-semibold text-white transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40"
+                    className="inline-flex shrink-0 items-center gap-2 rounded-lg pd-button pd-button-primary px-4 py-2.5 text-[12px] font-semibold text-[var(--text-inverse)] transition disabled:cursor-not-allowed disabled:opacity-40"
                   >
                     Send reply
                     <Send size={13} />
@@ -688,7 +684,7 @@ export default function InboxPage() {
                 Select a conversation
               </h2>
 
-              <p className="mt-1 text-[11px] text-[var(--text-secondary)]">
+              <p className="mt-1 text-[13px] text-[var(--text-secondary)]">
                 Choose a conversation to view its messages.
               </p>
             </div>
@@ -703,7 +699,7 @@ export default function InboxPage() {
             <h3 className="text-[12px] font-semibold text-[var(--text-primary)]">
               Customer details
             </h3>
-            <p className="mt-1 text-[9px] text-[var(--text-muted)]">
+            <p className="mt-1 text-[11px] text-[var(--text-muted)]">
               Profile & conversation context
             </p>
           </div>
@@ -719,11 +715,11 @@ export default function InboxPage() {
                 {selectedConversation.name}
               </p>
 
-              <p className="mt-1 break-all text-[10px] text-[var(--text-muted)]">
+              <p className="mt-1 break-all text-[12px] text-[var(--text-muted)]">
                 {selectedConversation.email}
               </p>
 
-              <span className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-[var(--success-soft)] px-3 py-1.5 text-[9px] font-semibold text-[var(--success)]">
+              <span className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-[var(--success-soft)] px-3 py-1.5 text-[11px] font-semibold text-[var(--success)]">
                 <span className="h-1.5 w-1.5 rounded-full bg-[var(--success)]" />
                 Customer
               </span>
@@ -733,11 +729,11 @@ export default function InboxPage() {
           <div className="flex-1 space-y-6 overflow-y-auto p-5">
             {/* Assignment */}
             <section>
-              <p className="mb-3 text-[9px] font-semibold uppercase tracking-[1.1px] text-[var(--text-muted)]">
+              <p className="mb-3 text-[11px] font-semibold uppercase tracking-[1.1px] text-[var(--text-muted)]">
                 Assignment
               </p>
 
-              <label className="mb-2 block text-[10px] font-medium text-[var(--text-secondary)]">
+              <label className="mb-2 block text-[12px] font-medium text-[var(--text-secondary)]">
                 Assigned agent
               </label>
 
@@ -754,7 +750,7 @@ export default function InboxPage() {
                       agent: event.target.value,
                     })
                   }
-                  className="w-full appearance-none rounded-lg border border-[var(--border)] bg-[var(--surface)] py-2.5 pl-9 pr-7 text-[10px] text-[var(--text-primary)] outline-none transition focus:border-[var(--accent)]"
+                  className="w-full appearance-none rounded-lg border border-[var(--border)] bg-[var(--surface)] py-2.5 pl-9 pr-7 text-[12px] text-[var(--text-primary)] outline-none transition focus:border-[var(--accent)]"
                 >
                   {agents.map((agent) => (
                     <option key={agent} value={agent}>
@@ -772,7 +768,7 @@ export default function InboxPage() {
 
             {/* Priority */}
             <section>
-              <p className="mb-3 text-[9px] font-semibold uppercase tracking-[1.1px] text-[var(--text-muted)]">
+              <p className="mb-3 text-[11px] font-semibold uppercase tracking-[1.1px] text-[var(--text-muted)]">
                 Priority
               </p>
 
@@ -783,7 +779,7 @@ export default function InboxPage() {
                     priority: event.target.value as Conversation["priority"],
                   })
                 }
-                className="w-full rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 py-2.5 text-[10px] text-[var(--text-primary)] outline-none transition focus:border-[var(--accent)]"
+                className="w-full rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 py-2.5 text-[12px] text-[var(--text-primary)] outline-none transition focus:border-[var(--accent)]"
               >
                 <option>Urgent</option>
                 <option>High</option>
@@ -793,7 +789,7 @@ export default function InboxPage() {
 
             {/* Conversation information */}
             <section>
-              <p className="mb-3 text-[9px] font-semibold uppercase tracking-[1.1px] text-[var(--text-muted)]">
+              <p className="mb-3 text-[11px] font-semibold uppercase tracking-[1.1px] text-[var(--text-muted)]">
                 Conversation info
               </p>
 
@@ -805,7 +801,7 @@ export default function InboxPage() {
                 ].map(([label, value]) => (
                   <div
                     key={label}
-                    className="flex items-start justify-between gap-2 text-[10px]"
+                    className="flex items-start justify-between gap-2 text-[12px]"
                   >
                     <span className="text-[var(--text-muted)]">
                       {label}
@@ -825,12 +821,12 @@ export default function InboxPage() {
                   size={13}
                   className="text-[var(--text-secondary)]"
                 />
-                <p className="text-[9px] font-semibold uppercase tracking-[0.8px] text-[var(--text-secondary)]">
+                <p className="text-[11px] font-semibold uppercase tracking-[0.8px] text-[var(--text-secondary)]">
                   Customer history
                 </p>
               </div>
 
-              <p className="mt-2 text-[10px] leading-5 text-[var(--text-muted)]">
+              <p className="mt-2 text-[12px] leading-5 text-[var(--text-muted)]">
                 Customer activity and order history will appear here when
                 customer data is connected.
               </p>

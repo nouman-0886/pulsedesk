@@ -2,11 +2,39 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>PulseDesk · Customer Support Platform</title>
+    <meta
+      name="description"
+      content="PulseDesk is a modern customer support and operations workspace: inbox, tickets, customers, team analytics and an AI copilot in one place."
+    />
+    <meta name="theme-color" content="#edf1ec" />
+    <meta property="og:title" content="PulseDesk · Customer Support Platform" />
+    <meta property="og:description" content="Inbox, tickets, customers, analytics and an AI copilot in one workspace." />
+    <meta property="og:type" content="website" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>pulsedesk</title>
+
+    <!-- Apply the saved theme before first paint (prevents a light/dark flash). -->
+    <script>
+      (function () {
+        try {
+          var theme = localStorage.getItem('pulsedesk-theme')
+          if (!theme) theme = (JSON.parse(localStorage.getItem('pulsedesk-settings') || '{}').theme) || 'system'
+          var dark = theme === 'dark' || (theme === 'system' && matchMedia('(prefers-color-scheme: dark)').matches)
+          document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light')
+        } catch (e) {
+          document.documentElement.setAttribute('data-theme', 'light')
+        }
+      })()
+    </script>
+    <style>
+      /* Paint the right background instantly, before CSS loads. */
+      html { background: #edf1ec; }
+      html[data-theme='dark'] { background: #070d0b; }
+    </style>
   </head>
   <body>
+    <noscript>PulseDesk needs JavaScript enabled to run.</noscript>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

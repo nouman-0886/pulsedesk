@@ -12,7 +12,6 @@ import {
   Clock3,
   StickyNote,
   ArrowUpRight,
-  X,
   ShoppingBag,
   DollarSign,
   CalendarDays,
@@ -139,7 +138,7 @@ function MetricCard({
           <p className="mt-3 text-2xl font-semibold tracking-tight tabular-nums sm:text-3xl">
             {value}
           </p>
-          <p className="mt-1.5 text-[11px] text-[var(--text-muted)]">
+          <p className="mt-1.5 text-[13px] text-[var(--text-muted)]">
             {description}
           </p>
         </div>
@@ -294,7 +293,7 @@ export default function CustomersPage() {
           <div>
             <div className="flex items-center gap-2">
               <h2 className="text-sm font-semibold">Customer directory</h2>
-              <span className="rounded-md bg-[var(--surface-muted)] px-2 py-0.5 text-[10px] font-medium text-[var(--text-muted)]">
+              <span className="rounded-md bg-[var(--surface-muted)] px-2 py-0.5 text-[12px] font-medium text-[var(--text-muted)]">
                 {filteredCustomers.length}
               </span>
             </div>
@@ -335,7 +334,7 @@ export default function CustomersPage() {
                 }}
                 className={`rounded-lg px-3 py-2 text-xs font-medium transition duration-200 ${
                   filter === item.label
-                    ? "bg-[var(--brand)] text-white shadow-sm"
+                    ? "bg-[var(--brand)] text-[var(--text-inverse)] shadow-sm"
                     : "text-[var(--text-secondary)] hover:bg-[var(--surface-muted)]"
                 }`}
               >
@@ -345,7 +344,7 @@ export default function CustomersPage() {
             ))}
           </div>
 
-          <span className="hidden text-[10px] text-[var(--text-muted)] sm:block">
+          <span className="hidden text-[12px] text-[var(--text-muted)] sm:block">
             {filteredCustomers.length} results
           </span>
         </div>
@@ -361,7 +360,7 @@ export default function CustomersPage() {
             <div className="overflow-x-auto">
               <table className="w-full min-w-[600px] text-left">
                 <thead>
-                  <tr className="bg-[var(--surface-muted)] text-[10px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
+                  <tr className="bg-[var(--surface-muted)] text-[12px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
                     <th className="px-5 py-3.5">Customer</th>
                     <th className="px-4 py-3.5">Status</th>
                     <th className="px-4 py-3.5">Orders</th>
@@ -395,7 +394,7 @@ export default function CustomersPage() {
                             <div
                               className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-xs font-semibold transition ${
                                 isSelected
-                                  ? "bg-[var(--brand)] text-white"
+                                  ? "bg-[var(--brand)] text-[var(--text-inverse)]"
                                   : "bg-[var(--surface-muted)] text-[var(--text-primary)]"
                               }`}
                             >
@@ -406,7 +405,7 @@ export default function CustomersPage() {
                               <p className="truncate text-xs font-semibold">
                                 {customer.name}
                               </p>
-                              <p className="mt-1 truncate text-[11px] text-[var(--text-muted)]">
+                              <p className="mt-1 truncate text-[13px] text-[var(--text-muted)]">
                                 {customer.email}
                               </p>
                             </div>
@@ -414,7 +413,7 @@ export default function CustomersPage() {
                         </td>
 
                         <td className="px-4 py-4">
-                          <span className="inline-flex items-center gap-1.5 text-[11px] text-[var(--text-secondary)]">
+                          <span className="inline-flex items-center gap-1.5 text-[13px] text-[var(--text-secondary)]">
                             <span
                               className={`h-1.5 w-1.5 rounded-full ${
                                 customer.status === "Active"
@@ -476,10 +475,10 @@ export default function CustomersPage() {
             )}
 
             <div className="flex items-center justify-between border-t border-[var(--border)] px-5 py-3">
-              <p className="text-[11px] text-[var(--text-muted)]">
+              <p className="text-[13px] text-[var(--text-muted)]">
                 Showing {filteredCustomers.length} of {customers.length} records
               </p>
-              <span className="text-[10px] text-[var(--text-muted)]">
+              <span className="text-[12px] text-[var(--text-muted)]">
                 Customer directory
               </span>
             </div>
@@ -500,7 +499,7 @@ export default function CustomersPage() {
                       <p className="text-xs font-semibold">
                         Customer profile
                       </p>
-                      <p className="mt-1 text-[10px] text-[var(--text-muted)]">
+                      <p className="mt-1 text-[12px] text-[var(--text-muted)]">
                         Account overview
                       </p>
                     </div>
@@ -516,7 +515,7 @@ export default function CustomersPage() {
                   </div>
 
                   <div className="mt-5 flex items-center gap-3">
-                    <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-[var(--brand)] text-base font-semibold text-white shadow-sm">
+                    <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-[var(--brand)] text-base font-semibold text-[var(--text-inverse)] shadow-sm">
                       {selectedCustomer.initials}
                     </div>
 
@@ -524,10 +523,10 @@ export default function CustomersPage() {
                       <h3 className="truncate text-sm font-semibold">
                         {selectedCustomer.name}
                       </h3>
-                      <p className="mt-1 truncate text-[11px] text-[var(--text-secondary)]">
+                      <p className="mt-1 truncate text-[13px] text-[var(--text-secondary)]">
                         {selectedCustomer.company}
                       </p>
-                      <p className="mt-1 text-[10px] text-[var(--text-muted)]">
+                      <p className="mt-1 text-[12px] text-[var(--text-muted)]">
                         {selectedCustomer.id}
                       </p>
                     </div>
@@ -537,13 +536,13 @@ export default function CustomersPage() {
                     {selectedCustomer.tags.map((tag) => (
                       <span
                         key={tag}
-                        className={`rounded-md px-2.5 py-1 text-[10px] font-semibold ${tagStyles[tag] ?? "bg-[var(--surface-muted)] text-[var(--text-secondary)]"}`}
+                        className={`rounded-md px-2.5 py-1 text-[12px] font-semibold ${tagStyles[tag] ?? "bg-[var(--surface-muted)] text-[var(--text-secondary)]"}`}
                       >
                         {tag}
                       </span>
                     ))}
 
-                    <span className="rounded-md bg-[var(--surface-muted)] px-2.5 py-1 text-[10px] font-medium text-[var(--text-secondary)]">
+                    <span className="rounded-md bg-[var(--surface-muted)] px-2.5 py-1 text-[12px] font-medium text-[var(--text-secondary)]">
                       {selectedCustomer.status}
                     </span>
                   </div>
@@ -554,7 +553,7 @@ export default function CustomersPage() {
                   <div className="rounded-xl bg-[var(--surface-muted)] p-3">
                     <div className="flex items-center gap-2 text-[var(--text-muted)]">
                       <ShoppingBag size={13} />
-                      <span className="text-[10px]">Orders</span>
+                      <span className="text-[12px]">Orders</span>
                     </div>
                     <p className="mt-2 text-xl font-semibold tabular-nums">
                       {selectedCustomer.orders}
@@ -564,7 +563,7 @@ export default function CustomersPage() {
                   <div className="rounded-xl bg-[var(--surface-muted)] p-3">
                     <div className="flex items-center gap-2 text-[var(--text-muted)]">
                       <DollarSign size={13} />
-                      <span className="text-[10px]">Total spent</span>
+                      <span className="text-[12px]">Total spent</span>
                     </div>
                     <p className="mt-2 text-xl font-semibold tabular-nums">
                       {selectedCustomer.spent}
@@ -574,7 +573,7 @@ export default function CustomersPage() {
 
                 {/* Contact information */}
                 <div className="space-y-4 border-b border-[var(--border)] p-5">
-                  <h4 className="text-[10px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
+                  <h4 className="text-[12px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
                     Contact information
                   </h4>
 
@@ -584,7 +583,7 @@ export default function CustomersPage() {
                       className="mt-0.5 shrink-0 text-[var(--text-muted)]"
                     />
                     <div className="min-w-0">
-                      <p className="text-[10px] text-[var(--text-muted)]">
+                      <p className="text-[12px] text-[var(--text-muted)]">
                         Email address
                       </p>
                       <p className="mt-1 break-all text-xs">
@@ -599,7 +598,7 @@ export default function CustomersPage() {
                       className="mt-0.5 shrink-0 text-[var(--text-muted)]"
                     />
                     <div>
-                      <p className="text-[10px] text-[var(--text-muted)]">
+                      <p className="text-[12px] text-[var(--text-muted)]">
                         Location
                       </p>
                       <p className="mt-1 text-xs">
@@ -614,7 +613,7 @@ export default function CustomersPage() {
                       className="mt-0.5 shrink-0 text-[var(--text-muted)]"
                     />
                     <div>
-                      <p className="text-[10px] text-[var(--text-muted)]">
+                      <p className="text-[12px] text-[var(--text-muted)]">
                         Customer since
                       </p>
                       <p className="mt-1 text-xs">
@@ -628,7 +627,7 @@ export default function CustomersPage() {
                 <div className="border-b border-[var(--border)] p-5">
                   <div className="flex items-center justify-between">
                     <h4 className="text-xs font-semibold">Recent activity</h4>
-                    <span className="text-[10px] text-[var(--text-muted)]">
+                    <span className="text-[12px] text-[var(--text-muted)]">
                       Sample data
                     </span>
                   </div>
@@ -645,10 +644,10 @@ export default function CustomersPage() {
                         <p className="text-xs font-medium">
                           Support conversation resolved
                         </p>
-                        <p className="mt-1 text-[11px] leading-5 text-[var(--text-muted)]">
+                        <p className="mt-1 text-[13px] leading-5 text-[var(--text-muted)]">
                           Customer conversation marked as resolved.
                         </p>
-                        <p className="mt-1.5 text-[10px] text-[var(--text-muted)]">
+                        <p className="mt-1.5 text-[12px] text-[var(--text-muted)]">
                           Today · 10:42 AM
                         </p>
                       </div>
@@ -665,10 +664,10 @@ export default function CustomersPage() {
                         <p className="text-xs font-medium">
                           Customer interaction
                         </p>
-                        <p className="mt-1 text-[11px] leading-5 text-[var(--text-muted)]">
+                        <p className="mt-1 text-[13px] leading-5 text-[var(--text-muted)]">
                           Customer contacted the support team.
                         </p>
-                        <p className="mt-1.5 text-[10px] text-[var(--text-muted)]">
+                        <p className="mt-1.5 text-[12px] text-[var(--text-muted)]">
                           Yesterday · 3:18 PM
                         </p>
                       </div>
@@ -685,10 +684,10 @@ export default function CustomersPage() {
                         <p className="text-xs font-medium">
                           Customer account created
                         </p>
-                        <p className="mt-1 text-[11px] leading-5 text-[var(--text-muted)]">
+                        <p className="mt-1 text-[13px] leading-5 text-[var(--text-muted)]">
                           Customer was added to the workspace.
                         </p>
-                        <p className="mt-1.5 text-[10px] text-[var(--text-muted)]">
+                        <p className="mt-1.5 text-[12px] text-[var(--text-muted)]">
                           {selectedCustomer.joined}
                         </p>
                       </div>
@@ -709,12 +708,12 @@ export default function CustomersPage() {
                       </h4>
                     </div>
 
-                    <span className="rounded-md bg-[var(--accent-soft)] px-2 py-1 text-[9px] font-semibold tracking-wide text-[var(--accent)]">
+                    <span className="rounded-md bg-[var(--accent-soft)] px-2 py-1 text-[11px] font-semibold tracking-wide text-[var(--accent)]">
                       TEAM ONLY
                     </span>
                   </div>
 
-                  <p className="mt-2 text-[11px] leading-5 text-[var(--text-muted)]">
+                  <p className="mt-2 text-[13px] leading-5 text-[var(--text-muted)]">
                     Private notes visible only to your support team.
                   </p>
 
@@ -729,14 +728,14 @@ export default function CustomersPage() {
                     />
 
                     <div className="mt-2 flex items-center justify-between gap-2">
-                      <span className="text-[10px] text-[var(--text-muted)]">
+                      <span className="text-[12px] text-[var(--text-muted)]">
                         {noteDraft.length}/500
                       </span>
 
                       <button
                         type="submit"
                         disabled={!noteDraft.trim()}
-                        className="inline-flex items-center gap-2 rounded-lg bg-[var(--brand)] px-3.5 py-2.5 text-[11px] font-semibold text-white transition duration-200 hover:-translate-y-0.5 hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40"
+                        className="inline-flex items-center gap-2 rounded-lg pd-button pd-button-primary px-3.5 py-2.5 text-[13px] font-semibold text-[var(--text-inverse)] transition duration-200 hover:-translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-40"
                       >
                         Add note
                         <ArrowUpRight size={13} />
@@ -754,7 +753,7 @@ export default function CustomersPage() {
                           <p className="whitespace-pre-wrap break-words text-xs leading-5">
                             {note.text}
                           </p>
-                          <div className="mt-3 flex items-center gap-1.5 text-[10px] text-[var(--text-muted)]">
+                          <div className="mt-3 flex items-center gap-1.5 text-[12px] text-[var(--text-muted)]">
                             <Clock3 size={11} />
                             {note.createdAt}
                           </div>
@@ -768,10 +767,10 @@ export default function CustomersPage() {
                             className="text-[var(--text-muted)]"
                           />
                         </div>
-                        <p className="mt-2 text-[11px] font-semibold">
+                        <p className="mt-2 text-[13px] font-semibold">
                           No internal notes yet
                         </p>
-                        <p className="mt-1 text-[10px] text-[var(--text-muted)]">
+                        <p className="mt-1 text-[12px] text-[var(--text-muted)]">
                           Add a note to keep your team informed.
                         </p>
                       </div>
@@ -800,7 +799,7 @@ export default function CustomersPage() {
       </section>
 
       {/* Small footer note */}
-      <div className="flex items-center gap-2 px-1 text-[10px] text-[var(--text-muted)]">
+      <div className="flex items-center gap-2 px-1 text-[12px] text-[var(--text-muted)]">
         <ChevronRight size={12} />
         <span>
           Customer information shown here uses illustrative sample data.

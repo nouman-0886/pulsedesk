@@ -1,5 +1,7 @@
 
 import { useEffect, useState } from "react";
+
+import { useTheme } from "../../app/theme/theme-context";
 import {
   Building2,
   UserRound,
@@ -184,6 +186,8 @@ function Toggle({
 export default function SettingsPage() {
   const [activeTab, setActiveTab] = useState<SettingsTab>("workspace");
   const [saved, setSaved] = useState(false);
+  // Theme is app-wide state: it applies instantly and is saved on its own.
+  const { theme, setTheme } = useTheme();
 
   const [preferences, setPreferences] = useState<Preferences>(() => {
     try {
@@ -195,27 +199,6 @@ export default function SettingsPage() {
       return defaultPreferences;
     }
   });
-
-  // Apply theme immediately when the preference changes.
-  useEffect(() => {
-    const root = document.documentElement;
-    const mediaQuery = window.matchMedia("(prefers-color-scheme: dark)");
-
-    const applyTheme = () => {
-      const shouldUseDark =
-        preferences.theme === "dark" ||
-        (preferences.theme === "system" && mediaQuery.matches);
-
-      root.setAttribute("data-theme", shouldUseDark ? "dark" : "light");
-    };
-
-    applyTheme();
-    mediaQuery.addEventListener("change", applyTheme);
-
-    return () => {
-      mediaQuery.removeEventListener("change", applyTheme);
-    };
-  }, [preferences.theme]);
 
   useEffect(() => {
     if (!saved) return;
@@ -278,7 +261,7 @@ export default function SettingsPage() {
         <button
           type="button"
           onClick={saveSettings}
-          className="inline-flex items-center justify-center gap-2 rounded-lg bg-[var(--brand)] px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-[var(--brand-hover)]"
+          className="inline-flex items-center justify-center gap-2 rounded-lg pd-button pd-button-primary px-4 py-2.5 text-sm font-medium text-[var(--text-inverse)] transition-colors"
         >
           {saved ? <Check size={16} /> : <Save size={16} />}
           {saved ? "Changes saved" : "Save changes"}
@@ -288,8 +271,8 @@ export default function SettingsPage() {
       {/* Settings layout */}
       <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-[230px_minmax(0,1fr)]">
         {/* Navigation */}
-        <aside className="h-fit rounded-xl border border-[var(--border)] bg-[var(--surface)] p-2">
-          <p className="px-3 pb-2 pt-2 text-[11px] font-medium uppercase tracking-wider text-[var(--text-muted)]">
+        <aside className="pd-surface h-fit rounded-xl border border-[var(--border)] bg-[var(--surface)] p-2">
+          <p className="px-3 pb-2 pt-2 text-[13px] font-medium uppercase tracking-wider text-[var(--text-muted)]">
             Preferences
           </p>
 
@@ -324,7 +307,7 @@ export default function SettingsPage() {
         </aside>
 
         {/* Content */}
-        <main className="min-w-0 overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--surface)]">
+        <main className="pd-surface min-w-0 overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--surface)]">
           {/* Section header */}
           <div className="flex items-center gap-3 border-b border-[var(--border)] px-5 py-4 sm:px-6">
             <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[var(--surface-muted)] text-[var(--text-secondary)]">
@@ -581,17 +564,14 @@ export default function SettingsPage() {
                       },
                     ].map((option) => {
                       const Icon = option.icon;
-                      const selected = preferences.theme === option.value;
+                      const selected = theme === option.value;
 
                       return (
                         <button
                           key={option.value}
                           type="button"
                           onClick={() =>
-                            update(
-                              "theme",
-                              option.value as Preferences["theme"],
-                            )
+                            setTheme(option.value as Preferences["theme"])
                           }
                           aria-pressed={selected}
                           className={`rounded-xl border p-4 text-left transition-colors ${
@@ -657,7 +637,7 @@ export default function SettingsPage() {
             <button
               type="button"
               onClick={saveSettings}
-              className="inline-flex items-center justify-center gap-2 rounded-lg bg-[var(--brand)] px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-[var(--brand-hover)]"
+              className="inline-flex items-center justify-center gap-2 rounded-lg pd-button pd-button-primary px-4 py-2.5 text-sm font-medium text-[var(--text-inverse)] transition-colors"
             >
               {saved ? <Check size={15} /> : <Save size={15} />}
               {saved ? "Saved" : "Save changes"}

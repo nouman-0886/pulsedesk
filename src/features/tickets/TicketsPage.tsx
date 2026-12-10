@@ -14,7 +14,6 @@ import {
   X,
   ArrowUpRight,
   Filter,
-  ArrowRight,
   AlertCircle,
   CalendarDays,
   SlidersHorizontal,
@@ -133,9 +132,9 @@ const columns: { status: TicketStatus; label: string; description: string }[] = 
 
 const priorityStyles: Record<TicketPriority, string> = {
   Urgent:
-    "border-[#c17b58]/25 bg-[#c17b58]/10 text-[#b66d4a]",
+    "border-[var(--accent)]/25 bg-[var(--accent)]/10 text-[var(--accent)]",
   High:
-    "border-[#c49a50]/25 bg-[#c49a50]/10 text-[#ad843b]",
+    "border-[var(--warning)]/25 bg-[var(--warning)]/10 text-[var(--warning)]",
   Normal:
     "border-[var(--border)] bg-[var(--surface-muted)] text-[var(--text-secondary)]",
   Low:
@@ -143,9 +142,9 @@ const priorityStyles: Record<TicketPriority, string> = {
 };
 
 const statusDot: Record<TicketStatus, string> = {
-  Open: "bg-[#c17b58]",
-  "In Progress": "bg-[#c49a50]",
-  Resolved: "bg-[#789b76]",
+  Open: "bg-[var(--accent)]",
+  "In Progress": "bg-[var(--warning)]",
+  Resolved: "bg-[var(--success)]",
 };
 
 const fieldClass =
@@ -251,24 +250,24 @@ export default function TicketsPage() {
       count: openCount,
       note: "Awaiting action",
       icon: Circle,
-      color: "text-[#c17b58]",
-      iconBg: "bg-[#c17b58]/10",
+      color: "text-[var(--accent)]",
+      iconBg: "bg-[var(--accent)]/10",
     },
     {
       label: "In progress",
       count: progressCount,
       note: "Currently being handled",
       icon: CircleDot,
-      color: "text-[#c49a50]",
-      iconBg: "bg-[#c49a50]/10",
+      color: "text-[var(--warning)]",
+      iconBg: "bg-[var(--warning)]/10",
     },
     {
       label: "Resolved",
       count: resolvedCount,
       note: "Successfully completed",
       icon: CheckCircle2,
-      color: "text-[#789b76]",
-      iconBg: "bg-[#789b76]/10",
+      color: "text-[var(--success)]",
+      iconBg: "bg-[var(--success)]/10",
     },
   ];
 
@@ -277,7 +276,7 @@ export default function TicketsPage() {
       {/* Page heading */}
       <div className="flex flex-wrap items-end justify-between gap-4 pd-page-enter">
         <div>
-          <div className="mb-3 flex items-center gap-2 text-[11px] font-medium text-[var(--text-muted)]">
+          <div className="mb-3 flex items-center gap-2 text-[13px] font-medium text-[var(--text-muted)]">
             <span>Workspace</span>
             <span>/</span>
             <span className="text-[var(--text-secondary)]">Tickets</span>
@@ -287,7 +286,7 @@ export default function TicketsPage() {
             <h1 className="text-2xl font-semibold tracking-tight text-[var(--text-primary)]">
               Ticket management
             </h1>
-            <span className="rounded-full border border-[var(--border)] bg-[var(--surface)] px-2.5 py-1 text-[10px] font-semibold text-[var(--text-secondary)]">
+            <span className="rounded-full border border-[var(--border)] bg-[var(--surface)] px-2.5 py-1 text-[12px] font-semibold text-[var(--text-secondary)]">
               {tickets.length} total
             </span>
           </div>
@@ -301,7 +300,7 @@ export default function TicketsPage() {
         <div className="flex items-center gap-2 rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3.5 py-2.5 text-xs text-[var(--text-secondary)]">
           <CalendarDays size={15} />
           <span>Live board</span>
-          <span className="ml-1 h-1.5 w-1.5 rounded-full bg-[#789b76]" />
+          <span className="ml-1 h-1.5 w-1.5 rounded-full bg-[var(--success)]" />
         </div>
       </div>
 
@@ -330,7 +329,7 @@ export default function TicketsPage() {
                 <p className="text-3xl font-semibold tracking-tight tabular-nums text-[var(--text-primary)]">
                   {stat.count}
                 </p>
-                <p className="pb-1 text-[10px] text-[var(--text-muted)]">
+                <p className="pb-1 text-[12px] text-[var(--text-muted)]">
                   {stat.note}
                 </p>
               </div>
@@ -347,7 +346,7 @@ export default function TicketsPage() {
               <h2 className="text-base font-semibold tracking-tight text-[var(--text-primary)]">
                 Ticket board
               </h2>
-              <span className="rounded-md bg-[var(--brand-soft)] px-2 py-1 text-[10px] font-semibold text-[var(--brand)]">
+              <span className="rounded-md bg-[var(--brand-soft)] px-2 py-1 text-[12px] font-semibold text-[var(--brand)]">
                 Kanban
               </span>
             </div>
@@ -398,15 +397,15 @@ export default function TicketsPage() {
 
         {/* Urgent notice */}
         {urgentCount > 0 && (
-          <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#c17b58]/20 bg-[#c17b58]/[0.07] px-4 py-3">
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[var(--accent)]/20 bg-[var(--accent)]/[0.07] px-4 py-3">
             <div className="flex items-center gap-2.5">
-              <AlertCircle size={16} className="shrink-0 text-[#c17b58]" />
+              <AlertCircle size={16} className="shrink-0 text-[var(--accent)]" />
               <p className="text-xs text-[var(--text-primary)]">
                 <span className="font-semibold">{urgentCount} urgent ticket</span>
                 {urgentCount > 1 ? "s need" : " needs"} attention.
               </p>
             </div>
-            <span className="text-[10px] font-medium text-[var(--text-secondary)]">
+            <span className="text-[12px] font-medium text-[var(--text-secondary)]">
               Review the open column
             </span>
           </div>
@@ -454,13 +453,13 @@ export default function TicketsPage() {
                       <h3 className="text-sm font-semibold text-[var(--text-primary)]">
                         {column.label}
                       </h3>
-                      <p className="mt-0.5 text-[10px] text-[var(--text-muted)]">
+                      <p className="mt-0.5 text-[12px] text-[var(--text-muted)]">
                         {column.description}
                       </p>
                     </div>
                   </div>
 
-                  <span className="flex h-7 min-w-7 items-center justify-center rounded-lg border border-[var(--border)] bg-[var(--surface)] px-2 text-[10px] font-semibold tabular-nums text-[var(--text-secondary)]">
+                  <span className="flex h-7 min-w-7 items-center justify-center rounded-lg border border-[var(--border)] bg-[var(--surface)] px-2 text-[12px] font-semibold tabular-nums text-[var(--text-secondary)]">
                     {columnTickets.length}
                   </span>
                 </div>
@@ -492,7 +491,7 @@ export default function TicketsPage() {
                         } ${draggedId === ticket.id ? "scale-[0.98] opacity-40" : ""}`}
                       >
                         <div className="flex items-center justify-between gap-2">
-                          <span className="text-[10px] font-semibold tracking-wide text-[var(--text-muted)]">
+                          <span className="text-[12px] font-semibold tracking-wide text-[var(--text-muted)]">
                             {ticket.id}
                           </span>
                           <GripVertical
@@ -505,43 +504,43 @@ export default function TicketsPage() {
                           {ticket.title}
                         </h4>
 
-                        <p className="mt-1.5 line-clamp-2 text-[11px] leading-[1.7] text-[var(--text-secondary)]">
+                        <p className="mt-1.5 line-clamp-2 text-[13px] leading-[1.7] text-[var(--text-secondary)]">
                           {ticket.description}
                         </p>
 
                         <div className="mt-3.5 flex flex-wrap items-center gap-2">
                           <span
-                            className={`rounded-md border px-2 py-1 text-[10px] font-semibold ${priorityStyles[ticket.priority]}`}
+                            className={`rounded-md border px-2 py-1 text-[12px] font-semibold ${priorityStyles[ticket.priority]}`}
                           >
                             {ticket.priority}
                           </span>
 
-                          <span className="rounded-md border border-[var(--border)] bg-[var(--surface-muted)] px-2 py-1 text-[10px] font-medium text-[var(--text-secondary)]">
+                          <span className="rounded-md border border-[var(--border)] bg-[var(--surface-muted)] px-2 py-1 text-[12px] font-medium text-[var(--text-secondary)]">
                             {ticket.category}
                           </span>
                         </div>
 
                         <div className="mt-4 flex items-center justify-between gap-2 border-t border-[var(--border)] pt-3">
                           <div className="flex min-w-0 items-center gap-2">
-                            <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[var(--brand-soft)] text-[9px] font-semibold text-[var(--brand)]">
+                            <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[var(--brand-soft)] text-[11px] font-semibold text-[var(--brand)]">
                               {ticket.initials}
                             </div>
-                            <span className="truncate text-[10px] font-medium text-[var(--text-secondary)]">
+                            <span className="truncate text-[12px] font-medium text-[var(--text-secondary)]">
                               {ticket.customer}
                             </span>
                           </div>
 
-                          <span className="flex shrink-0 items-center gap-1 text-[10px] text-[var(--text-muted)]">
+                          <span className="flex shrink-0 items-center gap-1 text-[12px] text-[var(--text-muted)]">
                             <Clock3 size={11} />
                             {ticket.created}
                           </span>
                         </div>
 
                         <div className="mt-3 flex items-center justify-between">
-                          <span className="text-[10px] text-[var(--text-muted)]">
+                          <span className="text-[12px] text-[var(--text-muted)]">
                             Assigned to
                           </span>
-                          <span className="max-w-[55%] truncate text-[10px] font-medium text-[var(--text-secondary)]">
+                          <span className="max-w-[55%] truncate text-[12px] font-medium text-[var(--text-secondary)]">
                             {ticket.assignee}
                           </span>
                         </div>
@@ -558,7 +557,7 @@ export default function TicketsPage() {
                       <p className="mt-2 text-xs font-medium text-[var(--text-secondary)]">
                         No tickets here
                       </p>
-                      <p className="mt-1 text-[10px] text-[var(--text-muted)]">
+                      <p className="mt-1 text-[12px] text-[var(--text-muted)]">
                         Tickets will appear in this column.
                       </p>
                     </div>
@@ -570,10 +569,10 @@ export default function TicketsPage() {
         </div>
 
         <div className="flex items-center justify-between border-t border-[var(--border)] pt-3">
-          <p className="text-[10px] text-[var(--text-muted)]">
+          <p className="text-[12px] text-[var(--text-muted)]">
             Showing {filteredTickets.length} of {tickets.length} tickets
           </p>
-          <div className="flex items-center gap-1.5 text-[10px] text-[var(--text-muted)]">
+          <div className="flex items-center gap-1.5 text-[12px] text-[var(--text-muted)]">
             <SlidersHorizontal size={12} />
             <span>Board filters apply to all columns</span>
           </div>
@@ -594,7 +593,7 @@ export default function TicketsPage() {
             {/* Drawer header */}
             <div className="flex items-start justify-between border-b border-[var(--border)] p-5">
               <div className="min-w-0">
-                <div className="flex items-center gap-2 text-[10px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
+                <div className="flex items-center gap-2 text-[12px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
                   <Ticket size={13} />
                   <span>{selectedTicket.id}</span>
                 </div>
@@ -620,7 +619,7 @@ export default function TicketsPage() {
             {/* Drawer content */}
             <div className="min-h-0 flex-1 space-y-6 overflow-y-auto p-5">
               <div className="flex flex-wrap gap-2">
-                <span className="inline-flex items-center gap-2 rounded-lg border border-[var(--border)] bg-[var(--surface-muted)] px-3 py-2 text-[11px] font-medium text-[var(--text-primary)]">
+                <span className="inline-flex items-center gap-2 rounded-lg border border-[var(--border)] bg-[var(--surface-muted)] px-3 py-2 text-[13px] font-medium text-[var(--text-primary)]">
                   <span
                     className={`h-2 w-2 rounded-full ${statusDot[selectedTicket.status]}`}
                   />
@@ -628,7 +627,7 @@ export default function TicketsPage() {
                 </span>
 
                 <span
-                  className={`rounded-lg border px-3 py-2 text-[11px] font-semibold ${priorityStyles[selectedTicket.priority]}`}
+                  className={`rounded-lg border px-3 py-2 text-[13px] font-semibold ${priorityStyles[selectedTicket.priority]}`}
                 >
                   {selectedTicket.priority} priority
                 </span>
@@ -659,7 +658,7 @@ export default function TicketsPage() {
                     <p className="text-sm font-semibold text-[var(--text-primary)]">
                       {selectedTicket.customer}
                     </p>
-                    <p className="mt-1 text-[11px] text-[var(--text-muted)]">
+                    <p className="mt-1 text-[13px] text-[var(--text-muted)]">
                       Customer
                     </p>
                   </div>
@@ -669,7 +668,7 @@ export default function TicketsPage() {
               {/* Ticket information */}
               <section className="grid grid-cols-2 gap-4 border-t border-[var(--border)] pt-5">
                 <div>
-                  <p className="text-[10px] text-[var(--text-muted)]">
+                  <p className="text-[12px] text-[var(--text-muted)]">
                     Category
                   </p>
                   <p className="mt-1.5 text-xs font-semibold text-[var(--text-primary)]">
@@ -678,7 +677,7 @@ export default function TicketsPage() {
                 </div>
 
                 <div>
-                  <p className="text-[10px] text-[var(--text-muted)]">
+                  <p className="text-[12px] text-[var(--text-muted)]">
                     Created
                   </p>
                   <p className="mt-1.5 text-xs font-semibold text-[var(--text-primary)]">
@@ -793,7 +792,7 @@ export default function TicketsPage() {
               <button
                 type="button"
                 onClick={() => setIsDetailsOpen(false)}
-                className="flex w-full items-center justify-center gap-2 rounded-xl bg-[var(--brand)] py-3 text-xs font-semibold text-white transition hover:bg-[var(--brand-hover)] active:scale-[0.99]"
+                className="flex w-full items-center justify-center gap-2 rounded-xl pd-button pd-button-primary py-3 text-xs font-semibold text-[var(--text-inverse)] transition active:scale-[0.99]"
               >
                 Done
                 <ArrowUpRight size={14} />

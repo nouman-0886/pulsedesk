@@ -14,7 +14,6 @@ import {
   ArrowUpRight,
   Clock3,
   ShieldCheck,
-  UserRound,
   Send,
   BriefcaseBusiness,
   Activity,
@@ -148,7 +147,7 @@ function MetricCard({
           <p className="mt-3 text-2xl font-semibold tracking-tight tabular-nums sm:text-3xl">
             {value}
           </p>
-          <p className="mt-1.5 text-[11px] text-[var(--text-muted)]">
+          <p className="mt-1.5 text-[13px] text-[var(--text-muted)]">
             {description}
           </p>
         </div>
@@ -325,7 +324,7 @@ export default function TeamPage() {
         <button
           type="button"
           onClick={() => setInviteOpen(true)}
-          className="inline-flex items-center justify-center gap-2 rounded-xl bg-[var(--brand)] px-4 py-3 text-xs font-semibold text-white transition duration-200 hover:-translate-y-0.5 hover:opacity-90"
+          className="inline-flex items-center justify-center gap-2 rounded-xl pd-button pd-button-primary px-4 py-3 text-xs font-semibold text-[var(--text-inverse)] transition duration-200 hover:-translate-y-0.5"
         >
           <Plus size={15} />
           Invite member
@@ -373,7 +372,7 @@ export default function TeamPage() {
           <div>
             <div className="flex items-center gap-2">
               <h2 className="text-sm font-semibold">Team directory</h2>
-              <span className="rounded-md bg-[var(--surface-muted)] px-2 py-0.5 text-[10px] font-medium text-[var(--text-muted)]">
+              <span className="rounded-md bg-[var(--surface-muted)] px-2 py-0.5 text-[12px] font-medium text-[var(--text-muted)]">
                 {filteredAgents.length}
               </span>
             </div>
@@ -415,7 +414,7 @@ export default function TeamPage() {
         <div className="hidden overflow-x-auto md:block">
           <table className="w-full min-w-[760px] text-left">
             <thead>
-              <tr className="bg-[var(--surface-muted)] text-[10px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
+              <tr className="bg-[var(--surface-muted)] text-[12px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
                 <th className="px-5 py-3.5">Member</th>
                 <th className="px-4 py-3.5">Role</th>
                 <th className="px-4 py-3.5">Status</th>
@@ -443,7 +442,7 @@ export default function TeamPage() {
                         <p className="text-xs font-semibold">
                           {agent.name}
                         </p>
-                        <p className="mt-1 text-[11px] text-[var(--text-muted)]">
+                        <p className="mt-1 text-[13px] text-[var(--text-muted)]">
                           {agent.email}
                         </p>
                       </div>
@@ -452,14 +451,14 @@ export default function TeamPage() {
 
                   <td className="px-4 py-4">
                     <span
-                      className={`rounded-md px-2.5 py-1.5 text-[10px] font-medium ${roleStyles[agent.role]}`}
+                      className={`rounded-md px-2.5 py-1.5 text-[12px] font-medium ${roleStyles[agent.role]}`}
                     >
                       {agent.role}
                     </span>
                   </td>
 
                   <td className="px-4 py-4">
-                    <span className="inline-flex items-center gap-1.5 text-[11px] text-[var(--text-secondary)]">
+                    <span className="inline-flex items-center gap-1.5 text-[13px] text-[var(--text-secondary)]">
                       <span
                         className={`h-1.5 w-1.5 rounded-full ${
                           agent.status === "Active"
@@ -513,14 +512,14 @@ export default function TeamPage() {
                   <p className="truncate text-xs font-semibold">
                     {agent.name}
                   </p>
-                  <p className="mt-1 truncate text-[11px] text-[var(--text-muted)]">
+                  <p className="mt-1 truncate text-[13px] text-[var(--text-muted)]">
                     {agent.role}
                   </p>
                 </div>
               </div>
 
               <span
-                className={`shrink-0 rounded-md px-2.5 py-1.5 text-[10px] font-medium ${statusStyles[agent.status]}`}
+                className={`shrink-0 rounded-md px-2.5 py-1.5 text-[12px] font-medium ${statusStyles[agent.status]}`}
               >
                 {agent.status}
               </span>
@@ -554,10 +553,10 @@ export default function TeamPage() {
         )}
 
         <div className="flex items-center justify-between border-t border-[var(--border)] px-5 py-3">
-          <p className="text-[11px] text-[var(--text-muted)]">
+          <p className="text-[13px] text-[var(--text-muted)]">
             Showing {filteredAgents.length} of {agents.length} members
           </p>
-          <span className="text-[10px] text-[var(--text-muted)]">
+          <span className="text-[12px] text-[var(--text-muted)]">
             Workspace team
           </span>
         </div>
@@ -575,7 +574,7 @@ export default function TeamPage() {
 
           <div className="flex items-center gap-2 rounded-lg bg-[var(--surface-muted)] px-3 py-2">
             <Activity size={14} className="text-[var(--brand)]" />
-            <span className="text-[10px] font-medium text-[var(--text-secondary)]">
+            <span className="text-[12px] font-medium text-[var(--text-secondary)]">
               {totalAssigned} open assignments
             </span>
           </div>
@@ -592,7 +591,7 @@ export default function TeamPage() {
                   <div className="mb-2.5 flex items-center justify-between gap-3">
                     <div className="flex min-w-0 items-center gap-2.5">
                       <div
-                        className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-[10px] font-semibold ${agent.color}`}
+                        className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-[12px] font-semibold ${agent.color}`}
                       >
                         {agent.initials}
                       </div>
@@ -600,7 +599,7 @@ export default function TeamPage() {
                         <p className="truncate text-xs font-semibold">
                           {agent.name}
                         </p>
-                        <p className="mt-0.5 text-[10px] text-[var(--text-muted)]">
+                        <p className="mt-0.5 text-[12px] text-[var(--text-muted)]">
                           {agent.role}
                         </p>
                       </div>
@@ -610,7 +609,7 @@ export default function TeamPage() {
                       <p className="text-xs font-semibold tabular-nums">
                         {agent.assigned} tickets
                       </p>
-                      <p className="mt-0.5 text-[10px] text-[var(--text-muted)]">
+                      <p className="mt-0.5 text-[12px] text-[var(--text-muted)]">
                         {percentage}% of workload
                       </p>
                     </div>
@@ -643,7 +642,7 @@ export default function TeamPage() {
           </div>
 
           {/* Workload summary */}
-          <div className="flex flex-col justify-between rounded-2xl bg-[var(--brand)] p-5 text-white">
+          <div className="flex flex-col justify-between pd-hero-surface rounded-2xl p-5">
             <div>
               <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-white/10">
                 <BriefcaseBusiness size={17} />
@@ -654,19 +653,19 @@ export default function TeamPage() {
               <p className="mt-1 text-3xl font-semibold tabular-nums">
                 {totalAssigned}
               </p>
-              <p className="mt-2 text-[11px] leading-5 text-white/65">
+              <p className="mt-2 text-[13px] leading-5 text-white/65">
                 Tickets currently distributed across available team members.
               </p>
             </div>
 
             <div className="mt-6 border-t border-white/15 pt-4">
-              <div className="flex items-center justify-between text-[11px]">
+              <div className="flex items-center justify-between text-[13px]">
                 <span className="text-white/70">Available agents</span>
                 <span className="font-semibold">
                   {availableAgents.length}
                 </span>
               </div>
-              <div className="mt-3 flex items-center justify-between text-[11px]">
+              <div className="mt-3 flex items-center justify-between text-[13px]">
                 <span className="text-white/70">Invitations pending</span>
                 <span className="font-semibold">
                   {agents.filter((agent) => agent.status === "Invited").length}
@@ -732,7 +731,7 @@ export default function TeamPage() {
                     {selectedAgent.role}
                   </p>
                   <span
-                    className={`mt-2 inline-flex rounded-md px-2.5 py-1 text-[10px] font-medium ${statusStyles[selectedAgent.status]}`}
+                    className={`mt-2 inline-flex rounded-md px-2.5 py-1 text-[12px] font-medium ${statusStyles[selectedAgent.status]}`}
                   >
                     {selectedAgent.status}
                   </span>
@@ -741,7 +740,7 @@ export default function TeamPage() {
 
               <div className="grid grid-cols-2 gap-3">
                 <div className="rounded-xl bg-[var(--surface-muted)] p-4">
-                  <p className="text-[10px] text-[var(--text-muted)]">
+                  <p className="text-[12px] text-[var(--text-muted)]">
                     Assigned tickets
                   </p>
                   <p className="mt-2 text-2xl font-semibold tabular-nums">
@@ -750,7 +749,7 @@ export default function TeamPage() {
                 </div>
 
                 <div className="rounded-xl bg-[var(--surface-muted)] p-4">
-                  <p className="text-[10px] text-[var(--text-muted)]">
+                  <p className="text-[12px] text-[var(--text-muted)]">
                     Resolved tickets
                   </p>
                   <p className="mt-2 text-2xl font-semibold tabular-nums">
@@ -760,7 +759,7 @@ export default function TeamPage() {
               </div>
 
               <div className="space-y-5 border-t border-[var(--border)] pt-5">
-                <h4 className="text-[10px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
+                <h4 className="text-[12px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
                   Member information
                 </h4>
 
@@ -770,7 +769,7 @@ export default function TeamPage() {
                     className="mt-0.5 shrink-0 text-[var(--text-muted)]"
                   />
                   <div className="min-w-0">
-                    <p className="text-[10px] text-[var(--text-muted)]">
+                    <p className="text-[12px] text-[var(--text-muted)]">
                       Email address
                     </p>
                     <p className="mt-1 break-all text-xs">
@@ -785,7 +784,7 @@ export default function TeamPage() {
                     className="mt-0.5 shrink-0 text-[var(--text-muted)]"
                   />
                   <div>
-                    <p className="text-[10px] text-[var(--text-muted)]">
+                    <p className="text-[12px] text-[var(--text-muted)]">
                       Workspace role
                     </p>
                     <p className="mt-1 text-xs">
@@ -800,7 +799,7 @@ export default function TeamPage() {
                     className="mt-0.5 shrink-0 text-[var(--text-muted)]"
                   />
                   <div>
-                    <p className="text-[10px] text-[var(--text-muted)]">
+                    <p className="text-[12px] text-[var(--text-muted)]">
                       Joined
                     </p>
                     <p className="mt-1 text-xs">
@@ -815,7 +814,7 @@ export default function TeamPage() {
                     className="mt-0.5 shrink-0 text-[var(--text-muted)]"
                   />
                   <div>
-                    <p className="text-[10px] text-[var(--text-muted)]">
+                    <p className="text-[12px] text-[var(--text-muted)]">
                       Current workload
                     </p>
                     <p className="mt-1 text-xs">
@@ -845,7 +844,7 @@ export default function TeamPage() {
                   />
                 </div>
 
-                <p className="mt-2 text-[10px] text-[var(--text-muted)]">
+                <p className="mt-2 text-[12px] text-[var(--text-muted)]">
                   Relative to the highest current agent workload.
                 </p>
               </div>
@@ -855,7 +854,7 @@ export default function TeamPage() {
               <button
                 type="button"
                 onClick={() => setSelectedAgent(null)}
-                className="w-full rounded-xl bg-[var(--brand)] py-3 text-xs font-semibold text-white transition hover:opacity-90"
+                className="w-full rounded-xl pd-button pd-button-primary py-3 text-xs font-semibold text-[var(--text-inverse)] transition"
               >
                 Done
               </button>
@@ -872,7 +871,7 @@ export default function TeamPage() {
             role="dialog"
             aria-modal="true"
             aria-labelledby="invite-title"
-            className="pd-panel-enter w-full max-w-[440px] overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface)] shadow-2xl"
+            className="pd-surface pd-panel-enter w-full max-w-[440px] overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface)] shadow-2xl"
           >
             <div className="flex items-center justify-between border-b border-[var(--border)] p-5">
               <div>
@@ -887,7 +886,7 @@ export default function TeamPage() {
                     >
                       Invite team member
                     </h2>
-                    <p className="mt-1 text-[10px] text-[var(--text-muted)]">
+                    <p className="mt-1 text-[12px] text-[var(--text-muted)]">
                       Add someone to your workspace.
                     </p>
                   </div>
@@ -983,7 +982,7 @@ export default function TeamPage() {
 
               <button
                 type="submit"
-                className="inline-flex items-center gap-2 rounded-xl bg-[var(--brand)] px-4 py-2.5 text-xs font-semibold text-white transition hover:opacity-90"
+                className="inline-flex items-center gap-2 rounded-xl pd-button pd-button-primary px-4 py-2.5 text-xs font-semibold text-[var(--text-inverse)] transition"
               >
                 Send invitation
                 <ArrowUpRight size={13} />
@@ -994,7 +993,7 @@ export default function TeamPage() {
       )}
 
       {/* Footer */}
-      <div className="flex items-center gap-2 px-1 text-[10px] text-[var(--text-muted)]">
+      <div className="flex items-center gap-2 px-1 text-[12px] text-[var(--text-muted)]">
         <ChevronRight size={12} />
         <span>
           Team activity and performance figures use illustrative sample data.

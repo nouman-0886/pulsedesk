@@ -64,16 +64,16 @@ const agentData = [
 ];
 
 const statusData = [
-  { name: "Resolved", value: 58, color: "#82977f" },
-  { name: "Open", value: 24, color: "#c17b58" },
-  { name: "In Progress", value: 18, color: "#8795a3" },
+  { name: "Resolved", value: 58, color: "var(--success)" },
+  { name: "Open", value: 24, color: "var(--accent)" },
+  { name: "In Progress", value: 18, color: "var(--info)" },
 ];
 
 const priorityData = [
-  { name: "Urgent", value: 12, color: "#c17b58" },
-  { name: "High", value: 34, color: "#c5a66b" },
-  { name: "Normal", value: 56, color: "#82977f" },
-  { name: "Low", value: 21, color: "#8795a3" },
+  { name: "Urgent", value: 12, color: "var(--accent)" },
+  { name: "High", value: 34, color: "var(--warning)" },
+  { name: "Normal", value: 56, color: "var(--success)" },
+  { name: "Low", value: 21, color: "var(--info)" },
 ];
 
 const tooltipStyle = {
@@ -111,7 +111,7 @@ function MetricCard({
     <div
       className={`group relative overflow-hidden rounded-xl border p-5 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md ${
         featured
-          ? "border-[#243f36] bg-[#243f36] text-white"
+          ? "pd-hero-surface"
           : "border-[var(--border)] bg-[var(--surface)]"
       }`}
     >
@@ -145,12 +145,12 @@ function MetricCard({
 
       <div className="mt-3 flex flex-wrap items-center gap-2">
         <span
-          className={`inline-flex items-center gap-0.5 rounded-md px-1.5 py-1 text-[10px] font-semibold ${
+          className={`inline-flex items-center gap-0.5 rounded-md px-1.5 py-1 text-[12px] font-semibold ${
             featured
               ? "bg-white/10 text-white"
               : positive
-                ? "bg-[#e5eee4] text-[#527657]"
-                : "bg-[#f2e5dc] text-[#a56b4c]"
+                ? "bg-[var(--success-soft)] text-[var(--success)]"
+                : "bg-[var(--accent-soft)] text-[var(--accent)]"
           }`}
         >
           {positive ? (
@@ -162,7 +162,7 @@ function MetricCard({
         </span>
 
         <span
-          className={`text-[10px] ${
+          className={`text-[12px] ${
             featured ? "text-white/60" : "text-[var(--text-muted)]"
           }`}
         >
@@ -185,7 +185,7 @@ function ChartHeading({
   return (
     <div>
       {eyebrow && (
-        <p className="mb-2 text-[10px] font-semibold uppercase tracking-[0.15em] text-[var(--accent)]">
+        <p className="mb-2 text-[12px] font-semibold uppercase tracking-[0.15em] text-[var(--accent)]">
           {eyebrow}
         </p>
       )}
@@ -292,7 +292,7 @@ export default function ReportsPage() {
             <h1 className="text-2xl font-semibold tracking-tight text-[var(--text-primary)]">
               Reports & Analytics
             </h1>
-            <span className="rounded-full border border-[var(--border)] bg-[var(--surface)] px-2.5 py-1 text-[10px] font-medium text-[var(--text-secondary)]">
+            <span className="rounded-full border border-[var(--border)] bg-[var(--surface)] px-2.5 py-1 text-[12px] font-medium text-[var(--text-secondary)]">
               Performance overview
             </span>
           </div>
@@ -321,7 +321,7 @@ export default function ReportsPage() {
           <button
             type="button"
             onClick={exportReport}
-            className="inline-flex min-h-10 items-center justify-center gap-2 rounded-lg bg-[var(--brand)] px-4 py-2 text-xs font-medium text-white transition hover:bg-[var(--brand-hover)] active:scale-[0.98]"
+            className="inline-flex min-h-10 items-center justify-center gap-2 rounded-lg pd-button pd-button-primary px-4 py-2 text-xs font-medium text-[var(--text-inverse)] transition active:scale-[0.98]"
           >
             <Download size={15} />
             Export report
@@ -337,7 +337,7 @@ export default function ReportsPage() {
             Reporting period: {period}
           </span>
         </div>
-        <span className="text-[10px] text-[var(--text-muted)]">
+        <span className="text-[12px] text-[var(--text-muted)]">
           Illustrative sample data
         </span>
       </div>
@@ -390,7 +390,7 @@ export default function ReportsPage() {
       </section>
 
       {/* Ticket volume */}
-      <section className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-5 sm:p-6">
+      <section className="pd-surface rounded-xl border border-[var(--border)] bg-[var(--surface)] p-5 sm:p-6">
         <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-start">
           <ChartHeading
             eyebrow="Activity"
@@ -399,12 +399,12 @@ export default function ReportsPage() {
           />
 
           <div className="flex flex-wrap items-center gap-4">
-            <span className="flex items-center gap-2 text-[10px] text-[var(--text-secondary)]">
-              <span className="h-2.5 w-2.5 rounded-full bg-[#82977f]" />
+            <span className="flex items-center gap-2 text-[12px] text-[var(--text-secondary)]">
+              <span className="h-2.5 w-2.5 rounded-full bg-[var(--success)]" />
               Received
             </span>
-            <span className="flex items-center gap-2 text-[10px] text-[var(--text-secondary)]">
-              <span className="h-2.5 w-2.5 rounded-full bg-[#c17b58]" />
+            <span className="flex items-center gap-2 text-[12px] text-[var(--text-secondary)]">
+              <span className="h-2.5 w-2.5 rounded-full bg-[var(--accent)]" />
               Resolved
             </span>
           </div>
@@ -438,9 +438,9 @@ export default function ReportsPage() {
                 type="monotone"
                 dataKey="received"
                 name="Received"
-                stroke="#82977f"
+                stroke="var(--success)"
                 strokeWidth={2.5}
-                dot={{ r: 3, fill: "#82977f", strokeWidth: 0 }}
+                dot={{ r: 3, fill: "var(--success)", strokeWidth: 0 }}
                 activeDot={{ r: 6, strokeWidth: 0 }}
                 animationDuration={700}
               />
@@ -448,9 +448,9 @@ export default function ReportsPage() {
                 type="monotone"
                 dataKey="resolved"
                 name="Resolved"
-                stroke="#c17b58"
+                stroke="var(--accent)"
                 strokeWidth={2.5}
-                dot={{ r: 3, fill: "#c17b58", strokeWidth: 0 }}
+                dot={{ r: 3, fill: "var(--accent)", strokeWidth: 0 }}
                 activeDot={{ r: 6, strokeWidth: 0 }}
                 animationDuration={700}
               />
@@ -471,7 +471,7 @@ export default function ReportsPage() {
       {/* Distribution charts */}
       <div className="grid grid-cols-1 gap-5 xl:grid-cols-2">
         {/* Status breakdown */}
-        <section className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-5 sm:p-6">
+        <section className="pd-surface rounded-xl border border-[var(--border)] bg-[var(--surface)] p-5 sm:p-6">
           <ChartHeading
             eyebrow="Distribution"
             title="Ticket status breakdown"
@@ -509,7 +509,7 @@ export default function ReportsPage() {
                 <span className="text-2xl font-semibold text-[var(--text-primary)]">
                   100%
                 </span>
-                <span className="text-[10px] text-[var(--text-muted)]">
+                <span className="text-[12px] text-[var(--text-muted)]">
                   Distribution
                 </span>
               </div>
@@ -546,7 +546,7 @@ export default function ReportsPage() {
         </section>
 
         {/* Priority breakdown */}
-        <section className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-5 sm:p-6">
+        <section className="pd-surface rounded-xl border border-[var(--border)] bg-[var(--surface)] p-5 sm:p-6">
           <ChartHeading
             eyebrow="Workload"
             title="Tickets by priority"
@@ -607,14 +607,14 @@ export default function ReportsPage() {
       </div>
 
       {/* Agent performance */}
-      <section className="overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--surface)]">
+      <section className="pd-surface overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--surface)]">
         <div className="flex flex-col justify-between gap-3 border-b border-[var(--border)] p-5 sm:flex-row sm:items-center sm:px-6">
           <ChartHeading
             eyebrow="Team insights"
             title="Agent performance"
             description="Assigned versus resolved tickets by team member."
           />
-          <span className="w-fit rounded-md bg-[var(--surface-muted)] px-2.5 py-1.5 text-[10px] text-[var(--text-secondary)]">
+          <span className="w-fit rounded-md bg-[var(--surface-muted)] px-2.5 py-1.5 text-[12px] text-[var(--text-secondary)]">
             Sample performance data
           </span>
         </div>
@@ -654,7 +654,7 @@ export default function ReportsPage() {
               <Bar
                 dataKey="assigned"
                 name="Assigned"
-                fill="#c5a66b"
+                fill="var(--warning)"
                 radius={[5, 5, 0, 0]}
                 barSize={20}
                 animationDuration={700}
@@ -662,7 +662,7 @@ export default function ReportsPage() {
               <Bar
                 dataKey="resolved"
                 name="Resolved"
-                fill="#82977f"
+                fill="var(--success)"
                 radius={[5, 5, 0, 0]}
                 barSize={20}
                 animationDuration={700}
@@ -673,7 +673,7 @@ export default function ReportsPage() {
 
         <div className="grid grid-cols-1 divide-y divide-[var(--border)] border-t border-[var(--border)] sm:grid-cols-3 sm:divide-x sm:divide-y-0">
           <div className="p-4 sm:px-6">
-            <p className="text-[10px] text-[var(--text-muted)]">
+            <p className="text-[12px] text-[var(--text-muted)]">
               Team members
             </p>
             <p className="mt-1 text-lg font-semibold text-[var(--text-primary)]">
@@ -681,7 +681,7 @@ export default function ReportsPage() {
             </p>
           </div>
           <div className="p-4 sm:px-6">
-            <p className="text-[10px] text-[var(--text-muted)]">
+            <p className="text-[12px] text-[var(--text-muted)]">
               Assigned tickets
             </p>
             <p className="mt-1 text-lg font-semibold text-[var(--text-primary)]">
@@ -689,7 +689,7 @@ export default function ReportsPage() {
             </p>
           </div>
           <div className="p-4 sm:px-6">
-            <p className="text-[10px] text-[var(--text-muted)]">
+            <p className="text-[12px] text-[var(--text-muted)]">
               Resolved by team
             </p>
             <p className="mt-1 text-lg font-semibold text-[var(--text-primary)]">
@@ -718,7 +718,7 @@ export default function ReportsPage() {
         </div>
       </section>
 
-      <div className="flex items-center gap-2 text-[10px] text-[var(--text-muted)]">
+      <div className="flex items-center gap-2 text-[12px] text-[var(--text-muted)]">
         <MessageSquare size={13} />
         <span>PulseDesk Analytics · Demonstration workspace</span>
       </div>

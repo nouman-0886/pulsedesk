@@ -8,7 +8,7 @@ Built with React and TypeScript, PulseDesk focuses on a clean user experience, p
 
 PulseDesk brings essential customer support operations into a single dashboard. It provides dedicated workspaces for conversations, tickets, customer records, team management, analytics, and billing.
 
-**Project Status:** Frontend MVP — In Development
+**Project Status:** Frontend MVP. In development.
 
 ## Features
 
@@ -76,23 +76,68 @@ PulseDesk brings essential customer support operations into a single dashboard. 
 - Payment method demo
 - Invoice downloads and CSV export
 
+## Design
+
+PulseDesk uses a **dimensional SaaS** visual language: layered depth, soft aurora lighting, glass chrome and tactile 3D surfaces.
+
+- **3D Pulse Globe:** a live particle sphere on the overview that follows the pointer. It's drawn on a 2D canvas (about 2 KB, no WebGL library), pauses when off-screen or when the tab is hidden, and renders one still frame for reduced-motion users.
+- **Tilt and spotlight surfaces:** metric cards tilt in 3D, and every card gets a cursor-following glow. One delegated pointer listener drives all of them, and it's off on touch devices.
+- **Aurora background:** pure-CSS drifting light, a fine grid and grain, animated with GPU-friendly transforms.
+- **Token-based theming:** every colour comes from CSS variables, so Light, Dark and System themes switch instantly with a cross-fade and no flash on load.
+
+## Keyboard Shortcuts
+
+| Shortcut | Action |
+|---|---|
+| `Ctrl/⌘ + K` or `/` | Open the command palette |
+| `G` then `O / I / T / C / M / A / R / S / B` | Jump to Overview, Inbox, Tickets, Customers, Team, Copilot, Reports, Settings, Billing |
+| `Esc` | Close dialogs, menus and the mobile sidebar |
+
+## Performance
+
+- **Route-level code splitting:** each page is its own chunk, loaded by React Router's `lazy` routes.
+- **Prefetch on intent:** hovering or focusing a sidebar link downloads that page in advance.
+- **Deferred charts:** Recharts (the largest dependency) streams in after the dashboard has painted.
+- **Long-term caching:** separate `react-vendor`, `charts` and `icons` chunks survive app deploys.
+- **Self-hosted variable fonts:** Geist and Geist Mono, latin subset loaded via `unicode-range`.
+
+| | Before | After |
+|---|---|---|
+| JavaScript on first load (gzip) | 274 KB (one 996 KB file) | ~123 KB |
+| Production build | ❌ failing | ✅ passing |
+| Lint errors | 7 | 0 |
+
 ## Tech Stack
 
 | Technology | Purpose |
 |---|---|
-| React | User interface |
+| React 19 | User interface |
 | TypeScript | Type safety |
-| Vite | Development and build tooling |
-| Tailwind CSS v4 | Styling |
-| React Router | Application routing |
-| Zustand | State management |
-| TanStack Query | Data-fetching infrastructure |
+| Vite (Rolldown) | Development and build tooling |
+| Tailwind CSS v4 | Styling on top of a CSS-variable design system |
+| React Router | Routing, lazy routes and error boundaries |
 | Recharts | Charts and analytics |
-| Motion | UI animations |
-| dnd-kit | Drag-and-drop interactions |
-| React Hook Form | Form management |
-| Zod | Schema validation |
 | Lucide React | Icons |
+| Geist (Fontsource) | Self-hosted variable typefaces |
+
+## Project Structure
+
+```text
+src/
+├── app/
+│   ├── layout/          # AppLayout, Sidebar, Topbar, CommandPalette, AmbientBackground
+│   ├── theme/           # ThemeProvider + useTheme (light / dark / system)
+│   ├── navigation.ts    # Single source of truth for nav, titles and shortcuts
+│   ├── routes.ts        # Lazy page modules + prefetching
+│   ├── router.tsx       # Route tree, error boundary, 404
+│   └── providers.tsx
+├── components/
+│   └── feedback/        # Page skeleton, 404 and error screens
+├── hooks/               # useSurfaceEffects, useGlobalShortcuts, useCountUp
+├── features/            # One folder per page (dashboard, inbox, tickets…)
+├── index.css            # Design tokens, components, animations
+└── main.tsx
+```
 
 ## Getting Started
 

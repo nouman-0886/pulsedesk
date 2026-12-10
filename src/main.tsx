@@ -1,37 +1,16 @@
-
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { RouterProvider } from 'react-router'
 
-import { Providers } from './app/providers'
-import { router } from './app/router'
+import '@fontsource-variable/geist'
+import '@fontsource-variable/geist-mono'
 import './index.css'
 
-// Restore saved theme before React renders
-function initializeTheme() {
-  try {
-    const stored = localStorage.getItem('pulsedesk-settings')
+import { Providers } from './app/providers'
+import { router } from './app/router'
 
-    if (!stored) return
-
-    const preferences = JSON.parse(stored)
-    const theme = preferences.theme
-
-    const shouldUseDark =
-      theme === 'dark' ||
-      (theme === 'system' &&
-        window.matchMedia('(prefers-color-scheme: dark)').matches)
-
-    document.documentElement.setAttribute(
-      'data-theme',
-      shouldUseDark ? 'dark' : 'light',
-    )
-  } catch {
-    document.documentElement.setAttribute('data-theme', 'light')
-  }
-}
-
-initializeTheme()
+// The theme is applied by an inline script in index.html before first paint,
+// so there is no light/dark flash while the JavaScript loads.
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

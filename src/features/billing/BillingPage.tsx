@@ -97,7 +97,7 @@ function SectionTitle({
   return (
     <div className="mb-5">
       {eyebrow && (
-        <p className="mb-2 text-[10px] font-semibold uppercase tracking-[0.15em] text-[var(--accent)]">
+        <p className="mb-2 text-[12px] font-semibold uppercase tracking-[0.15em] text-[var(--accent)]">
           {eyebrow}
         </p>
       )}
@@ -128,7 +128,7 @@ function UsageItem({
   const isNearLimit = percentage >= 80;
 
   return (
-    <div className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-sm">
+    <div className="pd-surface rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-sm">
       <div className="flex items-center justify-between gap-3">
         <div className="flex items-center gap-2.5">
           <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-[var(--surface-muted)] text-[var(--brand)]">
@@ -293,13 +293,13 @@ export default function BillingPage() {
               aria-pressed={billingCycle === cycle}
               className={`rounded-md px-3 py-2 text-xs font-medium transition-colors ${
                 billingCycle === cycle
-                  ? "bg-[var(--brand)] text-white"
+                  ? "bg-[var(--brand)] text-[var(--text-inverse)]"
                   : "text-[var(--text-secondary)] hover:bg-[var(--surface-muted)]"
               }`}
             >
               {cycle}
               {cycle === "Yearly" && (
-                <span className="ml-1.5 text-[10px] opacity-80">
+                <span className="ml-1.5 text-[12px] opacity-80">
                   −20%
                 </span>
               )}
@@ -309,15 +309,15 @@ export default function BillingPage() {
       </header>
 
       {/* Subscription overview */}
-      <section className="overflow-hidden rounded-2xl border border-[#243f36] bg-[#243f36] text-white">
+      <section className="pd-hero-surface overflow-hidden rounded-2xl">
         <div className="grid gap-7 p-5 sm:p-7 lg:grid-cols-[1fr_auto] lg:items-center">
           <div>
             <div className="flex flex-wrap items-center gap-3">
-              <span className="rounded-full border border-white/20 bg-white/10 px-3 py-1 text-[10px] font-semibold uppercase tracking-wider text-white/80">
+              <span className="rounded-full border border-white/20 bg-white/10 px-3 py-1 text-[12px] font-semibold uppercase tracking-wider text-white/80">
                 Current subscription
               </span>
-              <span className="inline-flex items-center gap-1.5 text-xs text-[#c7d8bb]">
-                <span className="h-1.5 w-1.5 rounded-full bg-[#a8c48d]" />
+              <span className="inline-flex items-center gap-1.5 text-xs text-[#9ff3c8]">
+                <span className="h-1.5 w-1.5 rounded-full bg-[#3ef0a1]" />
                 Active
               </span>
             </div>
@@ -335,7 +335,7 @@ export default function BillingPage() {
 
             <div className="mt-7 grid grid-cols-2 gap-x-6 gap-y-5 sm:grid-cols-3">
               <div>
-                <p className="text-[10px] uppercase tracking-wider text-white/50">
+                <p className="text-[12px] uppercase tracking-wider text-white/50">
                   Next billing date
                 </p>
                 <p className="mt-1.5 text-sm font-medium">
@@ -344,14 +344,14 @@ export default function BillingPage() {
               </div>
 
               <div>
-                <p className="text-[10px] uppercase tracking-wider text-white/50">
+                <p className="text-[12px] uppercase tracking-wider text-white/50">
                   Billing cycle
                 </p>
                 <p className="mt-1.5 text-sm font-medium">{billingCycle}</p>
               </div>
 
               <div>
-                <p className="text-[10px] uppercase tracking-wider text-white/50">
+                <p className="text-[12px] uppercase tracking-wider text-white/50">
                   Monthly equivalent
                 </p>
                 <p className="mt-1.5 text-sm font-medium">
@@ -371,7 +371,7 @@ export default function BillingPage() {
                 setSelectedPlan(currentPlan);
                 setShowPlanModal(true);
               }}
-              className="inline-flex items-center justify-center gap-2 rounded-lg bg-white px-4 py-2.5 text-sm font-medium text-[#243f36] transition hover:bg-[#edf1e9] active:scale-[0.98]"
+              className="inline-flex items-center justify-center gap-2 rounded-lg bg-white px-4 py-2.5 text-sm font-medium text-[#0c241d] transition hover:bg-[#e6f5ee] active:scale-[0.98]"
             >
               Manage plan
               <ArrowUpRight size={16} />
@@ -461,7 +461,7 @@ export default function BillingPage() {
                 }`}
               >
                 {plan.recommended && (
-                  <span className="absolute right-4 top-4 rounded-full bg-[var(--accent-soft)] px-2.5 py-1 text-[10px] font-semibold text-[var(--accent)]">
+                  <span className="absolute right-4 top-4 rounded-full bg-[var(--accent-soft)] px-2.5 py-1 text-[12px] font-semibold text-[var(--accent)]">
                     RECOMMENDED
                   </span>
                 )}
@@ -516,7 +516,7 @@ export default function BillingPage() {
                   className={`mt-6 w-full rounded-lg px-4 py-2.5 text-sm font-medium transition ${
                     selected
                       ? "cursor-default border border-[var(--border)] text-[var(--text-secondary)]"
-                      : "bg-[var(--brand)] text-white hover:bg-[var(--brand-hover)]"
+                      : "bg-[var(--brand)] text-[var(--text-inverse)] hover:bg-[var(--brand-hover)]"
                   }`}
                 >
                   {selected ? "Current plan" : "Choose plan"}
@@ -529,7 +529,7 @@ export default function BillingPage() {
 
       {/* Payment and billing details */}
       <section className="grid gap-4 lg:grid-cols-2">
-        <div className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-5 sm:p-6">
+        <div className="pd-surface rounded-xl border border-[var(--border)] bg-[var(--surface)] p-5 sm:p-6">
           <SectionTitle
             eyebrow="Payment"
             title="Payment method"
@@ -550,7 +550,7 @@ export default function BillingPage() {
                 </p>
               </div>
             </div>
-            <span className="shrink-0 rounded-full bg-[var(--surface)] px-2.5 py-1 text-[10px] font-medium text-[var(--success)]">
+            <span className="shrink-0 rounded-full bg-[var(--surface)] px-2.5 py-1 text-[12px] font-medium text-[var(--success)]">
               Default
             </span>
           </div>
@@ -565,7 +565,7 @@ export default function BillingPage() {
           </button>
         </div>
 
-        <div className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-5 sm:p-6">
+        <div className="pd-surface rounded-xl border border-[var(--border)] bg-[var(--surface)] p-5 sm:p-6">
           <SectionTitle
             eyebrow="Workspace"
             title="Billing information"
@@ -601,7 +601,7 @@ export default function BillingPage() {
       </section>
 
       {/* Invoice history */}
-      <section className="overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--surface)]">
+      <section className="pd-surface overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--surface)]">
         <div className="flex flex-wrap items-center justify-between gap-3 p-5 sm:p-6">
           <SectionTitle
             eyebrow="Documents"
@@ -626,7 +626,7 @@ export default function BillingPage() {
                 {["Invoice", "Date", "Amount", "Status", ""].map((heading) => (
                   <th
                     key={heading}
-                    className="px-5 py-3 text-[10px] font-semibold uppercase tracking-wider text-[var(--text-muted)]"
+                    className="px-5 py-3 text-[12px] font-semibold uppercase tracking-wider text-[var(--text-muted)]"
                   >
                     {heading}
                   </th>
@@ -661,7 +661,7 @@ export default function BillingPage() {
                   </td>
 
                   <td className="px-5 py-4">
-                    <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--surface-muted)] px-2.5 py-1 text-[10px] font-medium text-[var(--success)]">
+                    <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--surface-muted)] px-2.5 py-1 text-[12px] font-medium text-[var(--success)]">
                       <Check size={12} />
                       {invoice.status}
                     </span>
@@ -708,7 +708,7 @@ export default function BillingPage() {
             role="dialog"
             aria-modal="true"
             aria-labelledby="payment-modal-title"
-            className="w-full max-w-md rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6 shadow-2xl pd-panel-enter"
+            className="pd-surface w-full max-w-md rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6 shadow-2xl pd-panel-enter"
           >
             <div className="flex items-center justify-between">
               <h3
@@ -753,7 +753,7 @@ export default function BillingPage() {
               className="mt-2 w-full rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 py-2.5 text-sm text-[var(--text-primary)] outline-none transition focus:border-[var(--brand)]"
             />
 
-            <p className="mt-2 text-[10px] text-[var(--text-muted)]">
+            <p className="mt-2 text-[12px] text-[var(--text-muted)]">
               Demo only. No actual card details are collected or processed.
             </p>
 
@@ -769,7 +769,7 @@ export default function BillingPage() {
                 type="button"
                 disabled={paymentInput.length !== 4}
                 onClick={savePaymentMethod}
-                className="rounded-lg bg-[var(--brand)] px-4 py-2 text-sm font-medium text-white transition hover:bg-[var(--brand-hover)] disabled:cursor-not-allowed disabled:opacity-40"
+                className="rounded-lg pd-button pd-button-primary px-4 py-2 text-sm font-medium text-[var(--text-inverse)] transition disabled:cursor-not-allowed disabled:opacity-40"
               >
                 Save method
               </button>
@@ -792,7 +792,7 @@ export default function BillingPage() {
             role="dialog"
             aria-modal="true"
             aria-labelledby="plan-modal-title"
-            className="w-full max-w-md rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6 shadow-2xl pd-panel-enter"
+            className="pd-surface w-full max-w-md rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6 shadow-2xl pd-panel-enter"
           >
             <div className="flex items-center justify-between">
               <h3
@@ -846,7 +846,7 @@ export default function BillingPage() {
               <button
                 type="button"
                 onClick={confirmPlanChange}
-                className="rounded-lg bg-[var(--brand)] px-4 py-2 text-sm font-medium text-white transition hover:bg-[var(--brand-hover)]"
+                className="rounded-lg pd-button pd-button-primary px-4 py-2 text-sm font-medium text-[var(--text-inverse)] transition"
               >
                 Confirm plan
               </button>

@@ -282,7 +282,7 @@ export default function CopilotPage() {
         message.includes(word),
       ).length;
 
-      let result = "";
+      let result: string;
 
       if (negativeCount > positiveCount) {
         result =
@@ -417,7 +417,7 @@ export default function CopilotPage() {
                 />
 
                 {selected && (
-                  <span className="rounded-full bg-[var(--brand)] px-2 py-1 text-[10px] font-semibold tracking-wide text-white">
+                  <span className="rounded-full pd-button pd-button-primary px-2 py-1 text-[12px] font-semibold tracking-wide text-[var(--text-inverse)]">
                     ACTIVE
                   </span>
                 )}
@@ -437,10 +437,10 @@ export default function CopilotPage() {
       {/* Main workspace */}
       <div className="grid min-w-0 grid-cols-1 items-start gap-5 xl:grid-cols-[minmax(0,1fr)_300px]">
         {/* Editor */}
-        <section className="min-w-0 overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--surface)] shadow-sm">
+        <section className="pd-surface min-w-0 overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--surface)] shadow-sm">
           <div className="flex items-center justify-between gap-3 border-b border-[var(--border)] px-5 py-4">
             <div className="min-w-0">
-              <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-[var(--text-muted)]">
+              <p className="text-[12px] font-semibold uppercase tracking-[0.14em] text-[var(--text-muted)]">
                 Copilot workspace
               </p>
               <h2 className="mt-1 text-base font-semibold text-[var(--text-primary)]">
@@ -467,7 +467,7 @@ export default function CopilotPage() {
                   Customer message
                 </label>
 
-                <span className="rounded-md bg-[var(--surface-muted)] px-2 py-1 text-[10px] font-medium text-[var(--text-secondary)]">
+                <span className="rounded-md bg-[var(--surface-muted)] px-2 py-1 text-[12px] font-medium text-[var(--text-secondary)]">
                   INPUT
                 </span>
               </div>
@@ -533,7 +533,7 @@ export default function CopilotPage() {
               type="button"
               onClick={runTool}
               disabled={!customerMessage.trim() || isGenerating}
-              className="flex w-full items-center justify-center gap-2 rounded-lg bg-[var(--brand)] px-4 py-3.5 text-sm font-semibold text-white shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:bg-[var(--brand-hover)] hover:shadow-md active:translate-y-0 disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:translate-y-0"
+              className="flex w-full items-center justify-center gap-2 rounded-lg pd-button pd-button-primary px-4 py-3.5 text-sm font-semibold text-[var(--text-inverse)] shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md active:translate-y-0 disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:translate-y-0"
             >
               {isGenerating ? (
                 <>
@@ -554,7 +554,7 @@ export default function CopilotPage() {
 
             {/* Results */}
             {activeResult && !isGenerating && (
-              <div className="pd-fade-in rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4 shadow-sm sm:p-5">
+              <div className="pd-surface pd-fade-in rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4 shadow-sm sm:p-5">
                 <div className="flex items-start justify-between gap-3">
                   <div>
                     <p className="text-sm font-semibold text-[var(--text-primary)]">
@@ -569,7 +569,7 @@ export default function CopilotPage() {
                     </p>
                   </div>
 
-                  <span className="shrink-0 rounded-md border border-[var(--border)] bg-[var(--surface-muted)] px-2 py-1 text-[10px] font-semibold uppercase tracking-wide text-[var(--text-secondary)]">
+                  <span className="shrink-0 rounded-md border border-[var(--border)] bg-[var(--surface-muted)] px-2 py-1 text-[12px] font-semibold uppercase tracking-wide text-[var(--text-secondary)]">
                     Draft
                   </span>
                 </div>
@@ -620,7 +620,7 @@ export default function CopilotPage() {
         {/* Context sidebar */}
         <aside className="space-y-4">
           {/* Guidelines */}
-          <section className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4">
+          <section className="pd-surface rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4">
             <div className="flex items-center gap-2">
               <Lightbulb
                 size={16}
@@ -647,7 +647,7 @@ export default function CopilotPage() {
           </section>
 
           {/* Sample conversation */}
-          <section className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4">
+          <section className="pd-surface rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4">
             <div className="flex items-center gap-2">
               <Clock3
                 size={16}
@@ -686,7 +686,7 @@ export default function CopilotPage() {
           </section>
 
           {/* Information */}
-          <section className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4">
+          <section className="pd-surface rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4">
             <div className="flex items-center gap-2">
               <Send
                 size={15}
