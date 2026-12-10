@@ -1,6 +1,6 @@
 
 import { useMemo, useState } from "react";
-import type { FormEvent } from "react";
+import type { FormEvent, KeyboardEvent } from "react";
 import {
   Search,
   Users,
@@ -16,6 +16,9 @@ import {
   ShoppingBag,
   DollarSign,
   CalendarDays,
+  ArrowLeft,
+  Sparkles,
+  ChevronRight,
 } from "lucide-react";
 
 type Customer = {
@@ -107,11 +110,47 @@ const customers: Customer[] = [
 ];
 
 const tagStyles: Record<string, string> = {
-  VIP: "bg-[var(--surface-muted)] text-[var(--text-primary)]",
-  Returning: "bg-[var(--surface-muted)] text-[var(--text-secondary)]",
+  VIP: "bg-[var(--accent-soft)] text-[var(--accent)]",
+  Returning: "bg-[var(--brand-soft)] text-[var(--brand)]",
   New: "bg-[var(--surface-muted)] text-[var(--text-secondary)]",
-  "At risk": "bg-[var(--surface-muted)] text-[var(--danger)]",
+  "At risk": "bg-[var(--danger-soft)] text-[var(--danger)]",
 };
+
+function MetricCard({
+  label,
+  value,
+  description,
+  icon: Icon,
+  accent,
+}: {
+  label: string;
+  value: number;
+  description: string;
+  icon: typeof Users;
+  accent: string;
+}) {
+  return (
+    <div className="pd-card pd-fade-in group relative overflow-hidden p-4 transition duration-300 hover:-translate-y-0.5 sm:p-5">
+      <div className="flex items-start justify-between">
+        <div>
+          <p className="text-xs font-medium text-[var(--text-secondary)]">
+            {label}
+          </p>
+          <p className="mt-3 text-2xl font-semibold tracking-tight tabular-nums sm:text-3xl">
+            {value}
+          </p>
+          <p className="mt-1.5 text-[11px] text-[var(--text-muted)]">
+            {description}
+          </p>
+        </div>
+
+        <div className={`rounded-xl p-2.5 ${accent}`}>
+          <Icon size={18} />
+        </div>
+      </div>
+    </div>
+  );
+}
 
 export default function CustomersPage() {
   const [search, setSearch] = useState("");
@@ -125,9 +164,9 @@ export default function CustomersPage() {
   const [noteDraft, setNoteDraft] = useState("");
 
   const filteredCustomers = useMemo(() => {
-    return customers.filter((customer) => {
-      const query = search.toLowerCase().trim();
+    const query = search.toLowerCase().trim();
 
+    return customers.filter((customer) => {
       const matchesSearch =
         customer.name.toLowerCase().includes(query) ||
         customer.email.toLowerCase().includes(query) ||
@@ -150,16 +189,31 @@ export default function CustomersPage() {
 
   const inactiveCount = customers.length - activeCount;
 
+  const customerNotes = selectedCustomer
+    ? notesByCustomer[selectedCustomer.id] ?? []
+    : [];
+
   function selectCustomer(id: string) {
     setSelectedId(id);
     setIsMobileProfileOpen(true);
     setNoteDraft("");
   }
 
+  function handleCustomerKeyDown(
+    event: KeyboardEvent<HTMLTableRowElement>,
+    id: string,
+  ) {
+    if (event.key === "Enter" || event.key === " ") {
+      event.preventDefault();
+      selectCustomer(id);
+    }
+  }
+
   function handleAddNote(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
 
     const noteText = noteDraft.trim();
+
     if (!noteText || !selectedCustomer) return;
 
     const newNote: InternalNote = {
@@ -179,96 +233,77 @@ export default function CustomersPage() {
     setNoteDraft("");
   }
 
-  const customerNotes = selectedCustomer
-    ? notesByCustomer[selectedCustomer.id] ?? []
-    : [];
-
   return (
     <div className="space-y-6 text-[var(--text-primary)]">
       {/* Page heading */}
-      <div className="flex flex-wrap items-end justify-between gap-4">
+      <div className="pd-page-enter flex flex-wrap items-end justify-between gap-4">
         <div>
-          <div className="mb-2 flex items-center gap-2 text-[11px] font-medium tracking-wide text-[var(--text-muted)]">
+          <div className="pd-eyebrow mb-2 flex items-center gap-2">
             <span>WORKSPACE</span>
-            <span>/</span>
+            <span className="opacity-50">/</span>
             <span>CUSTOMERS</span>
           </div>
 
-          <h1 className="text-2xl font-semibold tracking-tight">
-            Customers
-          </h1>
+          <h1 className="pd-page-title">Customer relationships</h1>
 
-          <p className="mt-1.5 text-sm text-[var(--text-secondary)]">
-            Manage relationships and understand customer activity.
+          <p className="mt-2 max-w-lg text-sm leading-6 text-[var(--text-secondary)]">
+            Understand your customers, track their activity, and keep
+            every relationship organized.
           </p>
         </div>
 
-        <div className="flex items-center gap-2 rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3.5 py-2.5 text-xs text-[var(--text-secondary)]">
-          <Users size={15} />
-          <span>{customers.length} sample records</span>
+        <div className="flex items-center gap-2 rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3.5 py-2.5">
+          <Users size={15} className="text-[var(--brand)]" />
+          <span className="text-xs font-medium text-[var(--text-secondary)]">
+            {customers.length} customer records
+          </span>
         </div>
       </div>
 
-      {/* Statistics */}
+      {/* Metrics */}
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-        <div className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4">
-          <div className="flex items-center justify-between">
-            <p className="text-xs text-[var(--text-secondary)]">
-              Total customers
-            </p>
-            <Users size={17} className="text-[var(--text-muted)]" />
-          </div>
-          <p className="mt-3 text-2xl font-semibold tabular-nums">
-            {customers.length}
-          </p>
-          <p className="mt-1 text-[11px] text-[var(--text-muted)]">
-            Sample customer records
-          </p>
-        </div>
+        <MetricCard
+          label="Total customers"
+          value={customers.length}
+          description="All customer records"
+          icon={Users}
+          accent="bg-[var(--brand-soft)] text-[var(--brand)]"
+        />
 
-        <div className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4">
-          <div className="flex items-center justify-between">
-            <p className="text-xs text-[var(--text-secondary)]">
-              Active customers
-            </p>
-            <CheckCircle2 size={17} className="text-[var(--success)]" />
-          </div>
-          <p className="mt-3 text-2xl font-semibold tabular-nums">
-            {activeCount}
-          </p>
-          <p className="mt-1 text-[11px] text-[var(--text-muted)]">
-            Currently active accounts
-          </p>
-        </div>
+        <MetricCard
+          label="Active customers"
+          value={activeCount}
+          description="Currently active accounts"
+          icon={CheckCircle2}
+          accent="bg-[var(--success-soft)] text-[var(--success)]"
+        />
 
-        <div className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4">
-          <div className="flex items-center justify-between">
-            <p className="text-xs text-[var(--text-secondary)]">
-              Inactive customers
-            </p>
-            <Clock3 size={17} className="text-[var(--warning)]" />
-          </div>
-          <p className="mt-3 text-2xl font-semibold tabular-nums">
-            {inactiveCount}
-          </p>
-          <p className="mt-1 text-[11px] text-[var(--text-muted)]">
-            May need re-engagement
-          </p>
-        </div>
+        <MetricCard
+          label="Inactive customers"
+          value={inactiveCount}
+          description="May need re-engagement"
+          icon={Clock3}
+          accent="bg-[var(--warning-soft)] text-[var(--warning)]"
+        />
       </div>
 
-      {/* Main directory */}
-      <div className="overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--surface)]">
-        {/* Directory toolbar */}
-        <div className="flex flex-col gap-4 border-b border-[var(--border)] p-4 sm:flex-row sm:items-center sm:justify-between sm:px-5">
+      {/* Main workspace */}
+      <section className="pd-card pd-fade-in overflow-hidden">
+        {/* Directory heading */}
+        <div className="flex flex-col gap-4 border-b border-[var(--border)] p-4 sm:flex-row sm:items-center sm:justify-between sm:px-5 sm:py-5">
           <div>
-            <h2 className="text-sm font-semibold">Customer directory</h2>
+            <div className="flex items-center gap-2">
+              <h2 className="text-sm font-semibold">Customer directory</h2>
+              <span className="rounded-md bg-[var(--surface-muted)] px-2 py-0.5 text-[10px] font-medium text-[var(--text-muted)]">
+                {filteredCustomers.length}
+              </span>
+            </div>
             <p className="mt-1 text-xs text-[var(--text-muted)]">
-              Browse customer profiles and account information
+              Search and manage your customer profiles
             </p>
           </div>
 
-          <div className="relative w-full sm:max-w-[280px]">
+          <div className="relative w-full sm:max-w-[290px]">
             <Search
               size={15}
               className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--text-muted)]"
@@ -276,35 +311,47 @@ export default function CustomersPage() {
             <input
               value={search}
               onChange={(event) => setSearch(event.target.value)}
-              placeholder="Search by name, email or ID..."
+              placeholder="Search name, email or ID..."
               aria-label="Search customers"
-              className="w-full rounded-lg border border-[var(--border)] bg-[var(--surface-muted)] py-2.5 pl-9 pr-3 text-xs text-[var(--text-primary)] outline-none transition focus:border-[var(--accent)]"
+              className="w-full rounded-xl border border-[var(--border)] bg-[var(--surface-muted)] py-2.5 pl-9 pr-3 text-xs text-[var(--text-primary)] outline-none transition focus:border-[var(--accent)] focus:ring-2 focus:ring-[var(--accent-soft)]"
             />
           </div>
         </div>
 
         {/* Filters */}
-        <div className="flex items-center gap-2 border-b border-[var(--border)] px-4 py-3 sm:px-5">
-          {["All", "Active", "Inactive"].map((item) => (
-            <button
-              type="button"
-              key={item}
-              onClick={() => setFilter(item)}
-              className={`rounded-lg px-3 py-2 text-xs font-medium transition ${
-                filter === item
-                  ? "bg-[var(--brand)] text-white"
-                  : "text-[var(--text-secondary)] hover:bg-[var(--surface-muted)]"
-              }`}
-            >
-              {item}
-              {item === "All" && (
-                <span className="ml-2 opacity-70">{customers.length}</span>
-              )}
-            </button>
-          ))}
+        <div className="flex items-center justify-between gap-3 border-b border-[var(--border)] px-4 py-3 sm:px-5">
+          <div className="flex flex-wrap items-center gap-1.5">
+            {[
+              { label: "All", count: customers.length },
+              { label: "Active", count: activeCount },
+              { label: "Inactive", count: inactiveCount },
+            ].map((item) => (
+              <button
+                type="button"
+                key={item.label}
+                onClick={() => {
+                  setFilter(item.label);
+                  setIsMobileProfileOpen(false);
+                }}
+                className={`rounded-lg px-3 py-2 text-xs font-medium transition duration-200 ${
+                  filter === item.label
+                    ? "bg-[var(--brand)] text-white shadow-sm"
+                    : "text-[var(--text-secondary)] hover:bg-[var(--surface-muted)]"
+                }`}
+              >
+                {item.label}
+                <span className="ml-1.5 opacity-70">{item.count}</span>
+              </button>
+            ))}
+          </div>
+
+          <span className="hidden text-[10px] text-[var(--text-muted)] sm:block">
+            {filteredCustomers.length} results
+          </span>
         </div>
 
-        <div className="grid min-w-0 grid-cols-1 items-start xl:grid-cols-[minmax(0,1fr)_320px]">
+        {/* Directory and profile */}
+        <div className="grid min-w-0 grid-cols-1 items-start xl:grid-cols-[minmax(0,1fr)_340px]">
           {/* Customer list */}
           <div
             className={`min-w-0 ${
@@ -312,7 +359,7 @@ export default function CustomersPage() {
             }`}
           >
             <div className="overflow-x-auto">
-              <table className="w-full min-w-[620px] text-left">
+              <table className="w-full min-w-[600px] text-left">
                 <thead>
                   <tr className="bg-[var(--surface-muted)] text-[10px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
                     <th className="px-5 py-3.5">Customer</th>
@@ -325,21 +372,33 @@ export default function CustomersPage() {
 
                 <tbody>
                   {filteredCustomers.map((customer) => {
-                    const isSelected = selectedCustomer?.id === customer.id;
+                    const isSelected =
+                      selectedCustomer?.id === customer.id;
 
                     return (
                       <tr
                         key={customer.id}
+                        tabIndex={0}
+                        aria-selected={isSelected}
                         onClick={() => selectCustomer(customer.id)}
-                        className={`cursor-pointer border-t border-[var(--border)] transition ${
+                        onKeyDown={(event) =>
+                          handleCustomerKeyDown(event, customer.id)
+                        }
+                        className={`group cursor-pointer border-t border-[var(--border)] transition duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--accent)] ${
                           isSelected
-                            ? "bg-[var(--surface-muted)]"
+                            ? "bg-[var(--brand-soft)]"
                             : "hover:bg-[var(--surface-muted)]"
                         }`}
                       >
                         <td className="px-5 py-4">
                           <div className="flex items-center gap-3">
-                            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[var(--surface-muted)] text-xs font-semibold text-[var(--text-primary)]">
+                            <div
+                              className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-xs font-semibold transition ${
+                                isSelected
+                                  ? "bg-[var(--brand)] text-white"
+                                  : "bg-[var(--surface-muted)] text-[var(--text-primary)]"
+                              }`}
+                            >
                               {customer.initials}
                             </div>
 
@@ -378,7 +437,11 @@ export default function CustomersPage() {
                         <td className="px-4 py-4">
                           <ArrowUpRight
                             size={15}
-                            className="text-[var(--text-muted)]"
+                            className={`transition ${
+                              isSelected
+                                ? "text-[var(--brand)]"
+                                : "text-[var(--text-muted)] group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
+                            }`}
                           />
                         </td>
                       </tr>
@@ -390,16 +453,25 @@ export default function CustomersPage() {
 
             {filteredCustomers.length === 0 && (
               <div className="px-5 py-16 text-center">
-                <Users
-                  size={24}
-                  className="mx-auto text-[var(--text-muted)]"
-                />
+                <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-[var(--surface-muted)]">
+                  <Search size={20} className="text-[var(--text-muted)]" />
+                </div>
                 <p className="mt-3 text-sm font-semibold">
                   No customers found
                 </p>
                 <p className="mt-1 text-xs text-[var(--text-muted)]">
-                  Try a different search or filter.
+                  Try another name, email, ID or status filter.
                 </p>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSearch("");
+                    setFilter("All");
+                  }}
+                  className="mt-4 text-xs font-semibold text-[var(--brand)] hover:underline"
+                >
+                  Clear filters
+                </button>
               </div>
             )}
 
@@ -407,7 +479,7 @@ export default function CustomersPage() {
               <p className="text-[11px] text-[var(--text-muted)]">
                 Showing {filteredCustomers.length} of {customers.length} records
               </p>
-              <span className="text-[11px] text-[var(--text-muted)]">
+              <span className="text-[10px] text-[var(--text-muted)]">
                 Customer directory
               </span>
             </div>
@@ -421,22 +493,30 @@ export default function CustomersPage() {
           >
             {selectedCustomer ? (
               <div className="max-h-[calc(100dvh-190px)] overflow-y-auto">
-                {/* Profile header */}
-                <div className="border-b border-[var(--border)] p-5">
+                {/* Profile identity */}
+                <div className="relative overflow-hidden border-b border-[var(--border)] p-5">
                   <div className="flex items-center justify-between">
-                    <p className="text-xs font-semibold">Customer profile</p>
+                    <div>
+                      <p className="text-xs font-semibold">
+                        Customer profile
+                      </p>
+                      <p className="mt-1 text-[10px] text-[var(--text-muted)]">
+                        Account overview
+                      </p>
+                    </div>
+
                     <button
                       type="button"
                       onClick={() => setIsMobileProfileOpen(false)}
                       aria-label="Back to customer list"
-                      className="rounded-lg p-2 text-[var(--text-muted)] hover:bg-[var(--surface-muted)] xl:hidden"
+                      className="rounded-lg p-2 text-[var(--text-muted)] transition hover:bg-[var(--surface-muted)] xl:hidden"
                     >
-                      <X size={17} />
+                      <ArrowLeft size={17} />
                     </button>
                   </div>
 
-                  <div className="mt-6 flex items-center gap-3">
-                    <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-[var(--surface-muted)] text-base font-semibold">
+                  <div className="mt-5 flex items-center gap-3">
+                    <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-[var(--brand)] text-base font-semibold text-white shadow-sm">
                       {selectedCustomer.initials}
                     </div>
 
@@ -444,7 +524,7 @@ export default function CustomersPage() {
                       <h3 className="truncate text-sm font-semibold">
                         {selectedCustomer.name}
                       </h3>
-                      <p className="mt-1 truncate text-[11px] text-[var(--text-muted)]">
+                      <p className="mt-1 truncate text-[11px] text-[var(--text-secondary)]">
                         {selectedCustomer.company}
                       </p>
                       <p className="mt-1 text-[10px] text-[var(--text-muted)]">
@@ -453,16 +533,17 @@ export default function CustomersPage() {
                     </div>
                   </div>
 
-                  <div className="mt-4 flex flex-wrap gap-2">
+                  <div className="mt-4 flex flex-wrap gap-1.5">
                     {selectedCustomer.tags.map((tag) => (
                       <span
                         key={tag}
-                        className={`rounded-md px-2.5 py-1 text-[10px] font-medium ${tagStyles[tag]}`}
+                        className={`rounded-md px-2.5 py-1 text-[10px] font-semibold ${tagStyles[tag] ?? "bg-[var(--surface-muted)] text-[var(--text-secondary)]"}`}
                       >
                         {tag}
                       </span>
                     ))}
-                    <span className="rounded-md bg-[var(--surface-muted)] px-2.5 py-1 text-[10px] text-[var(--text-secondary)]">
+
+                    <span className="rounded-md bg-[var(--surface-muted)] px-2.5 py-1 text-[10px] font-medium text-[var(--text-secondary)]">
                       {selectedCustomer.status}
                     </span>
                   </div>
@@ -475,7 +556,7 @@ export default function CustomersPage() {
                       <ShoppingBag size={13} />
                       <span className="text-[10px]">Orders</span>
                     </div>
-                    <p className="mt-2 text-lg font-semibold">
+                    <p className="mt-2 text-xl font-semibold tabular-nums">
                       {selectedCustomer.orders}
                     </p>
                   </div>
@@ -485,91 +566,129 @@ export default function CustomersPage() {
                       <DollarSign size={13} />
                       <span className="text-[10px]">Total spent</span>
                     </div>
-                    <p className="mt-2 text-lg font-semibold">
+                    <p className="mt-2 text-xl font-semibold tabular-nums">
                       {selectedCustomer.spent}
                     </p>
                   </div>
                 </div>
 
-                {/* Contact details */}
+                {/* Contact information */}
                 <div className="space-y-4 border-b border-[var(--border)] p-5">
                   <h4 className="text-[10px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
                     Contact information
                   </h4>
 
                   <div className="flex gap-3">
-                    <Mail size={15} className="mt-0.5 text-[var(--text-muted)]" />
+                    <Mail
+                      size={15}
+                      className="mt-0.5 shrink-0 text-[var(--text-muted)]"
+                    />
                     <div className="min-w-0">
-                      <p className="text-[10px] text-[var(--text-muted)]">Email address</p>
-                      <p className="mt-1 break-all text-xs">{selectedCustomer.email}</p>
+                      <p className="text-[10px] text-[var(--text-muted)]">
+                        Email address
+                      </p>
+                      <p className="mt-1 break-all text-xs">
+                        {selectedCustomer.email}
+                      </p>
                     </div>
                   </div>
 
                   <div className="flex gap-3">
-                    <MapPin size={15} className="mt-0.5 text-[var(--text-muted)]" />
+                    <MapPin
+                      size={15}
+                      className="mt-0.5 shrink-0 text-[var(--text-muted)]"
+                    />
                     <div>
-                      <p className="text-[10px] text-[var(--text-muted)]">Location</p>
-                      <p className="mt-1 text-xs">{selectedCustomer.location}</p>
+                      <p className="text-[10px] text-[var(--text-muted)]">
+                        Location
+                      </p>
+                      <p className="mt-1 text-xs">
+                        {selectedCustomer.location}
+                      </p>
                     </div>
                   </div>
 
                   <div className="flex gap-3">
-                    <CalendarDays size={15} className="mt-0.5 text-[var(--text-muted)]" />
+                    <CalendarDays
+                      size={15}
+                      className="mt-0.5 shrink-0 text-[var(--text-muted)]"
+                    />
                     <div>
-                      <p className="text-[10px] text-[var(--text-muted)]">Customer since</p>
-                      <p className="mt-1 text-xs">{selectedCustomer.joined}</p>
+                      <p className="text-[10px] text-[var(--text-muted)]">
+                        Customer since
+                      </p>
+                      <p className="mt-1 text-xs">
+                        {selectedCustomer.joined}
+                      </p>
                     </div>
                   </div>
                 </div>
 
-                {/* Activity */}
+                {/* Recent activity */}
                 <div className="border-b border-[var(--border)] p-5">
                   <div className="flex items-center justify-between">
                     <h4 className="text-xs font-semibold">Recent activity</h4>
-                    <span className="text-[10px] text-[var(--text-muted)]">Sample data</span>
+                    <span className="text-[10px] text-[var(--text-muted)]">
+                      Sample data
+                    </span>
                   </div>
 
-                  <div className="mt-5 space-y-5">
-                    <div className="flex gap-3">
-                      <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[var(--surface-muted)]">
-                        <CheckCircle2 size={14} className="text-[var(--success)]" />
+                  <div className="relative mt-5 space-y-5 before:absolute before:bottom-3 before:left-[15px] before:top-3 before:w-px before:bg-[var(--border)]">
+                    <div className="relative flex gap-3">
+                      <div className="z-10 flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-[var(--border)] bg-[var(--surface)]">
+                        <CheckCircle2
+                          size={14}
+                          className="text-[var(--success)]"
+                        />
                       </div>
-                      <div>
-                        <p className="text-xs font-medium">Support conversation resolved</p>
+                      <div className="pt-0.5">
+                        <p className="text-xs font-medium">
+                          Support conversation resolved
+                        </p>
                         <p className="mt-1 text-[11px] leading-5 text-[var(--text-muted)]">
                           Customer conversation marked as resolved.
                         </p>
-                        <p className="mt-1 text-[10px] text-[var(--text-muted)]">
+                        <p className="mt-1.5 text-[10px] text-[var(--text-muted)]">
                           Today · 10:42 AM
                         </p>
                       </div>
                     </div>
 
-                    <div className="flex gap-3">
-                      <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[var(--surface-muted)]">
-                        <MessageCircle size={14} className="text-[var(--text-secondary)]" />
+                    <div className="relative flex gap-3">
+                      <div className="z-10 flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-[var(--border)] bg-[var(--surface)]">
+                        <MessageCircle
+                          size={14}
+                          className="text-[var(--text-secondary)]"
+                        />
                       </div>
-                      <div>
-                        <p className="text-xs font-medium">Customer interaction</p>
+                      <div className="pt-0.5">
+                        <p className="text-xs font-medium">
+                          Customer interaction
+                        </p>
                         <p className="mt-1 text-[11px] leading-5 text-[var(--text-muted)]">
                           Customer contacted the support team.
                         </p>
-                        <p className="mt-1 text-[10px] text-[var(--text-muted)]">
+                        <p className="mt-1.5 text-[10px] text-[var(--text-muted)]">
                           Yesterday · 3:18 PM
                         </p>
                       </div>
                     </div>
 
-                    <div className="flex gap-3">
-                      <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[var(--surface-muted)]">
-                        <UserRound size={14} className="text-[var(--text-secondary)]" />
+                    <div className="relative flex gap-3">
+                      <div className="z-10 flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-[var(--border)] bg-[var(--surface)]">
+                        <UserRound
+                          size={14}
+                          className="text-[var(--text-secondary)]"
+                        />
                       </div>
-                      <div>
-                        <p className="text-xs font-medium">Customer account created</p>
+                      <div className="pt-0.5">
+                        <p className="text-xs font-medium">
+                          Customer account created
+                        </p>
                         <p className="mt-1 text-[11px] leading-5 text-[var(--text-muted)]">
                           Customer was added to the workspace.
                         </p>
-                        <p className="mt-1 text-[10px] text-[var(--text-muted)]">
+                        <p className="mt-1.5 text-[10px] text-[var(--text-muted)]">
                           {selectedCustomer.joined}
                         </p>
                       </div>
@@ -581,10 +700,16 @@ export default function CustomersPage() {
                 <div className="p-5">
                   <div className="flex items-center justify-between gap-2">
                     <div className="flex items-center gap-2">
-                      <StickyNote size={15} className="text-[var(--text-secondary)]" />
-                      <h4 className="text-xs font-semibold">Internal notes</h4>
+                      <StickyNote
+                        size={15}
+                        className="text-[var(--brand)]"
+                      />
+                      <h4 className="text-xs font-semibold">
+                        Internal notes
+                      </h4>
                     </div>
-                    <span className="rounded-md bg-[var(--surface-muted)] px-2 py-1 text-[9px] font-semibold tracking-wide text-[var(--text-secondary)]">
+
+                    <span className="rounded-md bg-[var(--accent-soft)] px-2 py-1 text-[9px] font-semibold tracking-wide text-[var(--accent)]">
                       TEAM ONLY
                     </span>
                   </div>
@@ -599,16 +724,22 @@ export default function CustomersPage() {
                       onChange={(event) => setNoteDraft(event.target.value)}
                       placeholder="Write an internal note..."
                       rows={3}
-                      className="w-full resize-none rounded-lg border border-[var(--border)] bg-[var(--surface-muted)] p-3 text-xs leading-5 text-[var(--text-primary)] outline-none placeholder:text-[var(--text-muted)] focus:border-[var(--accent)]"
+                      maxLength={500}
+                      className="w-full resize-none rounded-xl border border-[var(--border)] bg-[var(--surface-muted)] p-3 text-xs leading-5 text-[var(--text-primary)] outline-none transition placeholder:text-[var(--text-muted)] focus:border-[var(--accent)] focus:ring-2 focus:ring-[var(--accent-soft)]"
                     />
 
-                    <div className="mt-2 flex justify-end">
+                    <div className="mt-2 flex items-center justify-between gap-2">
+                      <span className="text-[10px] text-[var(--text-muted)]">
+                        {noteDraft.length}/500
+                      </span>
+
                       <button
                         type="submit"
                         disabled={!noteDraft.trim()}
-                        className="rounded-lg bg-[var(--brand)] px-4 py-2.5 text-[11px] font-semibold text-white transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40"
+                        className="inline-flex items-center gap-2 rounded-lg bg-[var(--brand)] px-3.5 py-2.5 text-[11px] font-semibold text-white transition duration-200 hover:-translate-y-0.5 hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40"
                       >
                         Add note
+                        <ArrowUpRight size={13} />
                       </button>
                     </div>
                   </form>
@@ -618,7 +749,7 @@ export default function CustomersPage() {
                       [...customerNotes].reverse().map((note) => (
                         <div
                           key={note.id}
-                          className="rounded-lg border border-[var(--border)] bg-[var(--surface-muted)] p-3"
+                          className="pd-fade-in rounded-xl border border-[var(--border)] bg-[var(--surface-muted)] p-3"
                         >
                           <p className="whitespace-pre-wrap break-words text-xs leading-5">
                             {note.text}
@@ -630,16 +761,18 @@ export default function CustomersPage() {
                         </div>
                       ))
                     ) : (
-                      <div className="rounded-lg border border-dashed border-[var(--border)] px-3 py-5 text-center">
-                        <StickyNote
-                          size={18}
-                          className="mx-auto text-[var(--text-muted)]"
-                        />
-                        <p className="mt-2 text-[11px] font-medium">
+                      <div className="rounded-xl border border-dashed border-[var(--border)] px-3 py-5 text-center">
+                        <div className="mx-auto flex h-9 w-9 items-center justify-center rounded-xl bg-[var(--surface-muted)]">
+                          <Sparkles
+                            size={16}
+                            className="text-[var(--text-muted)]"
+                          />
+                        </div>
+                        <p className="mt-2 text-[11px] font-semibold">
                           No internal notes yet
                         </p>
                         <p className="mt-1 text-[10px] text-[var(--text-muted)]">
-                          Notes added by your team will appear here.
+                          Add a note to keep your team informed.
                         </p>
                       </div>
                     )}
@@ -649,8 +782,13 @@ export default function CustomersPage() {
             ) : (
               <div className="flex min-h-[400px] items-center justify-center p-6 text-center">
                 <div>
-                  <UserRound size={24} className="mx-auto text-[var(--text-muted)]" />
-                  <p className="mt-3 text-sm font-semibold">Select a customer</p>
+                  <UserRound
+                    size={24}
+                    className="mx-auto text-[var(--text-muted)]"
+                  />
+                  <p className="mt-3 text-sm font-semibold">
+                    Select a customer
+                  </p>
                   <p className="mt-1 text-xs text-[var(--text-muted)]">
                     Choose a record to view its profile.
                   </p>
@@ -659,6 +797,14 @@ export default function CustomersPage() {
             )}
           </aside>
         </div>
+      </section>
+
+      {/* Small footer note */}
+      <div className="flex items-center gap-2 px-1 text-[10px] text-[var(--text-muted)]">
+        <ChevronRight size={12} />
+        <span>
+          Customer information shown here uses illustrative sample data.
+        </span>
       </div>
     </div>
   );

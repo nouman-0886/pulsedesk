@@ -6,19 +6,16 @@ import {
   Check,
   CheckCheck,
   ChevronDown,
-  Circle,
   Clock3,
   Inbox,
   Mail,
   MessageCircle,
-  MoreHorizontal,
-  Paperclip,
   Search,
   Send,
-  Smile,
   UserRound,
   Headphones,
   X,
+  Circle,
 } from "lucide-react";
 
 type Message = {
@@ -182,17 +179,33 @@ const agents = [
   "Unassigned",
 ];
 
-const priorityStyles: Record<string, string> = {
-  Urgent: "bg-[#f9e9e7] text-[#a7463f]",
-  High: "bg-[#f5efe2] text-[#96702e]",
-  Normal: "bg-[#edf1e9] text-[#617653]",
+const filters = ["All", "Open", "Pending", "Resolved"] as const;
+
+type Filter = (typeof filters)[number];
+
+const priorityStyles: Record<Conversation["priority"], string> = {
+  Urgent:
+    "bg-[var(--danger-soft)] text-[var(--danger)]",
+  High:
+    "bg-[var(--warning-soft)] text-[var(--warning)]",
+  Normal:
+    "bg-[var(--success-soft)] text-[var(--success)]",
+};
+
+const statusStyles: Record<Conversation["status"], string> = {
+  Open:
+    "bg-[var(--success-soft)] text-[var(--success)]",
+  Pending:
+    "bg-[var(--warning-soft)] text-[var(--warning)]",
+  Resolved:
+    "bg-[var(--surface-muted)] text-[var(--text-secondary)]",
 };
 
 export default function InboxPage() {
   const [conversations, setConversations] = useState(initialConversations);
   const [selectedId, setSelectedId] = useState("CNV-2048");
   const [search, setSearch] = useState("");
-  const [filter, setFilter] = useState("All");
+  const [filter, setFilter] = useState<Filter>("All");
   const [reply, setReply] = useState("");
   const [isMobileChatOpen, setIsMobileChatOpen] = useState(false);
 
@@ -214,29 +227,39 @@ export default function InboxPage() {
 
   useEffect(() => {
     const selectedIsVisible = filteredConversations.some(
-      (conversation) => conversation.id === selectedId,
+      (conversation) => conversation.id === selectedId
     );
 
     if (!selectedIsVisible) {
       setSelectedId(filteredConversations[0]?.id ?? "");
-      if (!filteredConversations.length) setIsMobileChatOpen(false);
+      if (!filteredConversations.length) {
+        setIsMobileChatOpen(false);
+      }
     }
   }, [filteredConversations, selectedId]);
 
   const selectedConversation = conversations.find(
-    (conversation) => conversation.id === selectedId,
+    (conversation) => conversation.id === selectedId
   );
+
+  const openCount = conversations.filter(
+    (conversation) => conversation.status === "Open"
+  ).length;
+
+  const pendingCount = conversations.filter(
+    (conversation) => conversation.status === "Pending"
+  ).length;
 
   function updateConversation(
     id: string,
-    updates: Partial<Conversation>,
+    updates: Partial<Conversation>
   ) {
     setConversations((current) =>
       current.map((conversation) =>
         conversation.id === id
           ? { ...conversation, ...updates }
-          : conversation,
-      ),
+          : conversation
+      )
     );
   }
 
@@ -245,7 +268,7 @@ export default function InboxPage() {
 
     if (!reply.trim() || !selectedConversation) return;
 
-    const newMessage: Message = {
+    const message: Message = {
       id: Date.now(),
       sender: "agent",
       text: reply.trim(),
@@ -256,7 +279,7 @@ export default function InboxPage() {
     };
 
     updateConversation(selectedConversation.id, {
-      messages: [...selectedConversation.messages, newMessage],
+      messages: [...selectedConversation.messages, message],
       preview: reply.trim(),
       time: "Just now",
       status: "Open",
@@ -265,91 +288,101 @@ export default function InboxPage() {
     setReply("");
   }
 
-  const openCount = conversations.filter(
-    (conversation) => conversation.status === "Open",
-  ).length;
-
   return (
-    <div className="flex h-[calc(100dvh-110px)] min-h-[560px] overflow-hidden rounded-2xl border border-[#e3e7df] bg-white shadow-[0_8px_35px_rgba(36,59,50,0.055)]">
+    <div className="flex h-[calc(100dvh-110px)] min-h-[560px] min-w-0 overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface)] shadow-[var(--shadow-sm)]">
 
-      {/* CONVERSATION LIST */}
+      {/* CONVERSATION SIDEBAR */}
       <aside
         className={`${
           isMobileChatOpen ? "hidden lg:flex" : "flex"
-        } w-full shrink-0 flex-col border-r border-[#e9ece6] bg-white lg:w-[310px] xl:w-[325px]`}
+        } w-full shrink-0 flex-col border-r border-[var(--border)] bg-[var(--surface)] lg:w-[290px] xl:w-[320px]`}
       >
-        <div className="px-5 pb-4 pt-5">
+        {/* Sidebar heading */}
+        <div className="px-4 pb-4 pt-5 sm:px-5">
           <div className="flex items-center justify-between">
             <div>
-              <div className="flex items-center gap-2">
-                <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#edf2eb] text-[#405e48]">
-                  <Headphones size={16} />
+              <div className="flex items-center gap-2.5">
+                <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[var(--brand-soft)] text-[var(--brand)]">
+                  <Headphones size={17} />
                 </div>
-                <h2 className="text-[17px] font-semibold tracking-[-0.5px] text-[#26372e]">
-                  Inbox
-                </h2>
+
+                <div>
+                  <h2 className="text-[16px] font-semibold tracking-[-0.5px] text-[var(--text-primary)]">
+                    Inbox
+                  </h2>
+                  <p className="mt-0.5 text-[10px] text-[var(--text-muted)]">
+                    Customer conversations
+                  </p>
+                </div>
               </div>
-              <p className="mt-2 text-[11px] text-[#8b958d]">
-                Manage your customer conversations
-              </p>
             </div>
 
-            <button
-              type="button"
-              aria-label="More inbox options"
-              className="rounded-lg p-2 text-[#879188] transition hover:bg-[#f3f5f0] hover:text-[#344b3b]"
-            >
-              <MoreHorizontal size={18} />
-            </button>
+            <span className="rounded-lg border border-[var(--border)] px-2.5 py-1.5 text-[10px] font-medium text-[var(--text-secondary)]">
+              {conversations.length} total
+            </span>
           </div>
 
-          <div className="mt-5 flex items-center justify-between rounded-xl bg-[#f5f7f3] px-3.5 py-3">
-            <div>
-              <p className="text-[10px] font-medium text-[#879188]">
-                Open conversations
-              </p>
-              <p className="mt-0.5 text-[20px] font-semibold tracking-[-0.8px] text-[#26372e]">
+          {/* Conversation summary */}
+          <div className="mt-5 grid grid-cols-2 gap-2">
+            <div className="rounded-xl border border-[var(--border)] bg-[var(--surface-muted)]/60 p-3">
+              <div className="flex items-center gap-1.5 text-[10px] text-[var(--text-secondary)]">
+                <span className="h-1.5 w-1.5 rounded-full bg-[var(--success)]" />
+                Open
+              </div>
+              <p className="mt-2 text-[23px] font-semibold tracking-[-1px] text-[var(--text-primary)]">
                 {openCount.toString().padStart(2, "0")}
               </p>
             </div>
-            <div className="flex h-9 w-9 items-center justify-center rounded-full bg-white text-[#526e56] shadow-sm">
-              <MessageCircle size={16} />
+
+            <div className="rounded-xl border border-[var(--border)] bg-[var(--surface-muted)]/60 p-3">
+              <div className="flex items-center gap-1.5 text-[10px] text-[var(--text-secondary)]">
+                <span className="h-1.5 w-1.5 rounded-full bg-[var(--warning)]" />
+                Pending
+              </div>
+              <p className="mt-2 text-[23px] font-semibold tracking-[-1px] text-[var(--text-primary)]">
+                {pendingCount.toString().padStart(2, "0")}
+              </p>
             </div>
           </div>
 
+          {/* Search */}
           <div className="relative mt-4">
             <Search
               size={15}
-              className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#9aa39b]"
+              className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--text-muted)]"
             />
+
             <input
               value={search}
               onChange={(event) => setSearch(event.target.value)}
               placeholder="Search conversations..."
-              className="w-full rounded-xl border border-[#e7ebe4] bg-white py-3 pl-10 pr-9 text-[11px] text-[#354238] outline-none transition placeholder:text-[#a2aaa3] focus:border-[#8da18a] focus:ring-2 focus:ring-[#edf2eb]"
+              aria-label="Search conversations"
+              className="w-full rounded-xl border border-[var(--border)] bg-[var(--canvas)] py-3 pl-10 pr-9 text-[11px] text-[var(--text-primary)] outline-none transition placeholder:text-[var(--text-muted)] focus:border-[var(--accent)] focus:ring-2 focus:ring-[var(--brand-soft)]"
             />
+
             {search && (
               <button
                 type="button"
                 onClick={() => setSearch("")}
                 aria-label="Clear search"
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-[#89928b] hover:text-[#344b3b]"
+                className="absolute right-3 top-1/2 -translate-y-1/2 rounded p-1 text-[var(--text-muted)] hover:text-[var(--text-primary)]"
               >
                 <X size={14} />
               </button>
             )}
           </div>
 
-          <div className="mt-4 flex gap-1 rounded-xl bg-[#f5f7f3] p-1">
-            {["All", "Open", "Pending", "Resolved"].map((item) => (
+          {/* Filters */}
+          <div className="mt-4 flex gap-1 rounded-xl bg-[var(--surface-muted)] p-1">
+            {filters.map((item) => (
               <button
                 type="button"
                 key={item}
                 onClick={() => setFilter(item)}
-                className={`flex-1 rounded-lg px-1 py-2 text-[10px] font-semibold transition ${
+                className={`flex-1 rounded-lg px-1 py-2 text-[10px] font-semibold transition-all duration-200 ${
                   filter === item
-                    ? "bg-white text-[#304b39] shadow-[0_1px_4px_rgba(36,59,50,0.08)]"
-                    : "text-[#89948b] hover:text-[#405b47]"
+                    ? "bg-[var(--surface)] text-[var(--brand)] shadow-sm"
+                    : "text-[var(--text-muted)] hover:text-[var(--text-primary)]"
                 }`}
               >
                 {item}
@@ -358,15 +391,18 @@ export default function InboxPage() {
           </div>
         </div>
 
-        <div className="flex items-center justify-between border-t border-[#edf0eb] px-5 py-3">
-          <p className="text-[9px] font-semibold uppercase tracking-[1.1px] text-[#9aa39b]">
+        {/* Conversation list header */}
+        <div className="flex items-center justify-between border-y border-[var(--border)] px-4 py-3 sm:px-5">
+          <p className="text-[9px] font-semibold uppercase tracking-[1.1px] text-[var(--text-muted)]">
             Recent conversations
           </p>
-          <span className="text-[10px] font-medium text-[#89948b]">
-            {filteredConversations.length} total
+
+          <span className="text-[10px] text-[var(--text-muted)]">
+            {filteredConversations.length} results
           </span>
         </div>
 
+        {/* Conversation list */}
         <div className="min-h-0 flex-1 overflow-y-auto">
           {filteredConversations.map((conversation) => {
             const active = selectedId === conversation.id;
@@ -380,39 +416,41 @@ export default function InboxPage() {
                   setReply("");
                   setIsMobileChatOpen(true);
                 }}
-                className={`relative w-full border-b border-[#f0f2ee] px-5 py-4 text-left transition ${
+                className={`group relative w-full border-b border-[var(--border)] px-4 py-4 text-left transition-colors duration-200 sm:px-5 ${
                   active
-                    ? "bg-[#f4f7f1]"
-                    : "bg-white hover:bg-[#fafbf9]"
+                    ? "bg-[var(--brand-soft)]/70"
+                    : "hover:bg-[var(--surface-muted)]/60"
                 }`}
               >
                 {active && (
-                  <span className="absolute bottom-3 left-0 top-3 w-[3px] rounded-r-full bg-[#527457]" />
+                  <span className="absolute bottom-3 left-0 top-3 w-[3px] rounded-r-full bg-[var(--accent)]" />
                 )}
 
                 <div className="flex items-start gap-3">
-                  <div className="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#e9eee6] text-[11px] font-semibold text-[#526a58]">
+                  <div className="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-[var(--border)] bg-[var(--surface-muted)] text-[10px] font-semibold text-[var(--text-secondary)]">
                     {conversation.initials}
+
                     {conversation.status === "Open" && (
-                      <span className="absolute bottom-0 right-0 h-2.5 w-2.5 rounded-full border-2 border-white bg-[#6d9a70]" />
+                      <span className="absolute bottom-0 right-0 h-2.5 w-2.5 rounded-full border-2 border-[var(--surface)] bg-[var(--success)]" />
                     )}
                   </div>
 
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center justify-between gap-2">
-                      <p className="truncate text-[12px] font-semibold text-[#303b34]">
+                      <p className="truncate text-[12px] font-semibold text-[var(--text-primary)]">
                         {conversation.name}
                       </p>
-                      <span className="shrink-0 text-[9px] text-[#9aa39b]">
+
+                      <span className="shrink-0 text-[9px] text-[var(--text-muted)]">
                         {conversation.time}
                       </span>
                     </div>
 
-                    <p className="mt-1 truncate text-[11px] font-semibold text-[#4b594f]">
+                    <p className="mt-1 truncate text-[11px] font-medium text-[var(--text-secondary)]">
                       {conversation.subject}
                     </p>
 
-                    <p className="mt-1.5 truncate text-[10px] leading-4 text-[#929c94]">
+                    <p className="mt-1.5 truncate text-[10px] leading-4 text-[var(--text-muted)]">
                       {conversation.preview}
                     </p>
 
@@ -422,7 +460,10 @@ export default function InboxPage() {
                       >
                         {conversation.priority}
                       </span>
-                      <span className="text-[9px] font-medium text-[#8e9990]">
+
+                      <span
+                        className={`rounded-md px-2 py-1 text-[9px] font-medium ${statusStyles[conversation.status]}`}
+                      >
                         {conversation.status}
                       </span>
                     </div>
@@ -434,11 +475,14 @@ export default function InboxPage() {
 
           {filteredConversations.length === 0 && (
             <div className="px-5 py-14 text-center">
-              <Inbox className="mx-auto mb-3 text-[#a0a8a1]" size={25} />
-              <p className="text-[12px] font-semibold text-[#526056]">
+              <Inbox
+                className="mx-auto mb-3 text-[var(--text-muted)]"
+                size={26}
+              />
+              <p className="text-[12px] font-semibold text-[var(--text-primary)]">
                 No conversations found
               </p>
-              <p className="mt-1 text-[10px] text-[#89928b]">
+              <p className="mt-1 text-[10px] text-[var(--text-muted)]">
                 Try another search or filter.
               </p>
             </div>
@@ -450,36 +494,40 @@ export default function InboxPage() {
       <main
         className={`${
           isMobileChatOpen ? "flex" : "hidden lg:flex"
-        } min-h-0 min-w-0 flex-1 flex-col bg-[#fafbf9]`}
+        } min-h-0 min-w-0 flex-1 flex-col bg-[var(--canvas)]`}
       >
         {selectedConversation ? (
           <>
-            {/* CHAT TOPBAR */}
-            <header className="flex shrink-0 items-center justify-between gap-3 border-b border-[#e9ece6] bg-white px-4 py-4 sm:px-6">
+            {/* Chat header */}
+            <header className="flex shrink-0 items-center justify-between gap-3 border-b border-[var(--border)] bg-[var(--surface)] px-4 py-4 sm:px-6">
               <div className="flex min-w-0 items-center gap-3">
                 <button
                   type="button"
                   onClick={() => setIsMobileChatOpen(false)}
                   aria-label="Back to conversations"
-                  className="rounded-lg p-2 text-[#68736c] hover:bg-[#f0f1eb] lg:hidden"
+                  className="rounded-lg p-2 text-[var(--text-secondary)] transition hover:bg-[var(--surface-muted)] lg:hidden"
                 >
                   <ArrowLeft size={18} />
                 </button>
 
-                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#e8eee5] text-[11px] font-semibold text-[#526a58]">
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-[var(--border)] bg-[var(--brand-soft)] text-[11px] font-semibold text-[var(--brand)]">
                   {selectedConversation.initials}
                 </div>
 
                 <div className="min-w-0">
                   <div className="flex flex-wrap items-center gap-2">
-                    <h2 className="truncate text-[13px] font-semibold text-[#26372e]">
+                    <h2 className="truncate text-[13px] font-semibold text-[var(--text-primary)]">
                       {selectedConversation.name}
                     </h2>
-                    <span className="rounded-full bg-[#edf3eb] px-2 py-0.5 text-[9px] font-semibold text-[#55765b]">
+
+                    <span
+                      className={`rounded-md px-2 py-1 text-[9px] font-semibold ${statusStyles[selectedConversation.status]}`}
+                    >
                       {selectedConversation.status}
                     </span>
                   </div>
-                  <p className="mt-1 truncate text-[10px] text-[#929c94]">
+
+                  <p className="mt-1 truncate text-[10px] text-[var(--text-muted)]">
                     {selectedConversation.email}
                   </p>
                 </div>
@@ -502,7 +550,7 @@ export default function InboxPage() {
                           : "Resolved",
                     })
                   }
-                  className="inline-flex items-center gap-1.5 rounded-lg bg-[#263f32] px-3.5 py-2.5 text-[10px] font-semibold text-white transition hover:bg-[#365443]"
+                  className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--brand)] px-3.5 py-2.5 text-[10px] font-semibold text-white transition hover:opacity-90"
                 >
                   <Check size={13} />
                   <span className="hidden sm:inline">
@@ -511,45 +559,40 @@ export default function InboxPage() {
                       : "Resolve"}
                   </span>
                 </button>
-
-                <button
-                  type="button"
-                  aria-label="More conversation options"
-                  className="rounded-lg border border-[#e7ebe4] p-2.5 text-[#7f8b81] transition hover:bg-[#f5f7f3]"
-                >
-                  <MoreHorizontal size={16} />
-                </button>
               </div>
             </header>
 
-            {/* CONVERSATION META */}
-            <div className="flex shrink-0 flex-wrap items-center gap-x-5 gap-y-2 border-b border-[#e9ece6] bg-white px-5 py-3 sm:px-7">
-              <span className="inline-flex items-center gap-1.5 text-[10px] text-[#7e8a80]">
+            {/* Conversation metadata */}
+            <div className="flex shrink-0 flex-wrap items-center gap-x-5 gap-y-2 border-b border-[var(--border)] bg-[var(--surface)] px-5 py-3 sm:px-7">
+              <span className="inline-flex items-center gap-1.5 text-[10px] text-[var(--text-secondary)]">
                 <Mail size={13} />
                 {selectedConversation.channel}
               </span>
-              <span className="inline-flex items-center gap-1.5 text-[10px] text-[#7e8a80]">
+
+              <span className="inline-flex items-center gap-1.5 text-[10px] text-[var(--text-secondary)]">
                 <Circle size={9} />
                 {selectedConversation.status}
               </span>
-              <span className="inline-flex items-center gap-1.5 text-[10px] text-[#7e8a80]">
+
+              <span className="inline-flex items-center gap-1.5 text-[10px] text-[var(--text-secondary)]">
                 <Clock3 size={13} />
                 {selectedConversation.id}
               </span>
-              <span className="ml-auto hidden text-[10px] text-[#9aa39b] sm:inline">
+
+              <span className="ml-auto hidden text-[10px] text-[var(--text-muted)] sm:inline">
                 Assigned to {selectedConversation.agent}
               </span>
             </div>
 
-            {/* MESSAGES */}
+            {/* Messages */}
             <div className="flex min-h-0 flex-1 flex-col overflow-y-auto px-4 py-7 sm:px-8 lg:px-10">
               <div className="mb-8 flex items-center justify-center">
                 <div className="flex items-center gap-3">
-                  <span className="h-px w-8 bg-[#e3e8e0]" />
-                  <span className="rounded-full border border-[#e7ebe4] bg-white px-4 py-1.5 text-[9px] font-medium text-[#909b92]">
+                  <span className="h-px w-8 bg-[var(--border-strong)]" />
+                  <span className="rounded-full border border-[var(--border)] bg-[var(--surface)] px-4 py-1.5 text-[9px] font-medium text-[var(--text-muted)]">
                     Conversation history
                   </span>
-                  <span className="h-px w-8 bg-[#e3e8e0]" />
+                  <span className="h-px w-8 bg-[var(--border-strong)]" />
                 </div>
               </div>
 
@@ -564,25 +607,27 @@ export default function InboxPage() {
                 >
                   <div className="mb-2 flex items-center gap-2 px-1">
                     {message.sender === "customer" && (
-                      <div className="flex h-6 w-6 items-center justify-center rounded-full bg-[#e9eee6] text-[8px] font-semibold text-[#526a58]">
+                      <div className="flex h-6 w-6 items-center justify-center rounded-full bg-[var(--brand-soft)] text-[8px] font-semibold text-[var(--brand)]">
                         {selectedConversation.initials}
                       </div>
                     )}
-                    <span className="text-[10px] font-semibold text-[#5f6d62]">
+
+                    <span className="text-[10px] font-semibold text-[var(--text-secondary)]">
                       {message.sender === "agent"
                         ? "You"
                         : selectedConversation.name}
                     </span>
-                    <span className="text-[9px] text-[#a0a8a1]">
+
+                    <span className="text-[9px] text-[var(--text-muted)]">
                       {message.time}
                     </span>
                   </div>
 
                   <div
-                    className={`max-w-[90%] rounded-2xl px-4 py-3.5 shadow-[0_2px_8px_rgba(35,53,45,0.035)] sm:max-w-[76%] ${
+                    className={`max-w-[90%] rounded-2xl px-4 py-3.5 shadow-[var(--shadow-sm)] sm:max-w-[76%] ${
                       message.sender === "agent"
-                        ? "rounded-tr-md bg-[#263f32] text-white"
-                        : "rounded-tl-md border border-[#e6eae3] bg-white text-[#46534a]"
+                        ? "rounded-tr-md bg-[var(--brand)] text-white"
+                        : "rounded-tl-md border border-[var(--border)] bg-[var(--surface)] text-[var(--text-primary)]"
                     }`}
                   >
                     <p className="whitespace-pre-wrap text-[12px] leading-[1.85] sm:text-[13px]">
@@ -591,7 +636,7 @@ export default function InboxPage() {
                   </div>
 
                   {message.sender === "agent" && (
-                    <span className="mt-2 inline-flex items-center gap-1 px-1 text-[9px] text-[#8d9a8e]">
+                    <span className="mt-2 inline-flex items-center gap-1 px-1 text-[9px] text-[var(--text-muted)]">
                       <CheckCheck size={12} />
                       Sent
                     </span>
@@ -600,47 +645,30 @@ export default function InboxPage() {
               ))}
             </div>
 
-            {/* REPLY COMPOSER */}
+            {/* Reply composer */}
             <form
               onSubmit={sendReply}
-              className="shrink-0 border-t border-[#e9ece6] bg-white px-4 py-4 sm:px-6 sm:py-5"
+              className="shrink-0 border-t border-[var(--border)] bg-[var(--surface)] px-4 py-4 sm:px-6 sm:py-5"
             >
-              <div className="rounded-xl border border-[#e1e7de] bg-[#fafbf9] p-3.5 transition focus-within:border-[#8da18a] focus-within:bg-white focus-within:shadow-[0_0_0_3px_rgba(141,161,138,0.12)]">
+              <div className="rounded-xl border border-[var(--border)] bg-[var(--canvas)] p-3.5 transition focus-within:border-[var(--accent)] focus-within:bg-[var(--surface)] focus-within:shadow-[0_0_0_3px_var(--brand-soft)]">
                 <textarea
                   value={reply}
                   onChange={(event) => setReply(event.target.value)}
                   placeholder="Write a reply to the customer..."
                   rows={3}
-                  className="w-full resize-none bg-transparent text-[12px] leading-6 text-[#303b34] outline-none placeholder:text-[#a0a8a1]"
+                  aria-label="Write a reply"
+                  className="w-full resize-none bg-transparent text-[12px] leading-6 text-[var(--text-primary)] outline-none placeholder:text-[var(--text-muted)]"
                 />
 
-                <div className="flex items-center justify-between border-t border-[#e9ece6] pt-2.5">
-                  <div className="flex items-center gap-1">
-                    <button
-                      type="button"
-                      title="Attachments not implemented yet"
-                      aria-label="Attachments not implemented"
-                      className="rounded-lg p-2 text-[#89928b] transition hover:bg-[#f0f1eb]"
-                    >
-                      <Paperclip size={16} />
-                    </button>
-                    <button
-                      type="button"
-                      title="Emoji picker not implemented yet"
-                      aria-label="Emoji not implemented"
-                      className="rounded-lg p-2 text-[#89928b] transition hover:bg-[#f0f1eb]"
-                    >
-                      <Smile size={16} />
-                    </button>
-                    <span className="ml-2 hidden text-[9px] text-[#a0a8a1] sm:inline">
-                      Replying to {selectedConversation.name}
-                    </span>
-                  </div>
+                <div className="flex items-center justify-between gap-3 border-t border-[var(--border)] pt-2.5">
+                  <span className="min-w-0 truncate text-[9px] text-[var(--text-muted)]">
+                    Replying to {selectedConversation.name}
+                  </span>
 
                   <button
                     type="submit"
                     disabled={!reply.trim()}
-                    className="inline-flex items-center gap-2 rounded-lg bg-[#263f32] px-4 py-2.5 text-[10px] font-semibold text-white transition hover:bg-[#365443] disabled:cursor-not-allowed disabled:opacity-40"
+                    className="inline-flex shrink-0 items-center gap-2 rounded-lg bg-[var(--brand)] px-4 py-2.5 text-[10px] font-semibold text-white transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40"
                   >
                     Send reply
                     <Send size={13} />
@@ -652,13 +680,15 @@ export default function InboxPage() {
         ) : (
           <div className="flex flex-1 items-center justify-center px-5 text-center">
             <div>
-              <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-[#edf2eb] text-[#607660]">
+              <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-[var(--brand-soft)] text-[var(--brand)]">
                 <Inbox size={24} />
               </div>
-              <h2 className="mt-4 text-[14px] font-semibold text-[#354238]">
+
+              <h2 className="mt-4 text-[14px] font-semibold text-[var(--text-primary)]">
                 Select a conversation
               </h2>
-              <p className="mt-1 text-[11px] text-[#89928b]">
+
+              <p className="mt-1 text-[11px] text-[var(--text-secondary)]">
                 Choose a conversation to view its messages.
               </p>
             </div>
@@ -666,62 +696,57 @@ export default function InboxPage() {
         )}
       </main>
 
-      {/* CUSTOMER PROFILE */}
+      {/* CUSTOMER DETAILS */}
       {selectedConversation && (
-        <aside className="hidden w-[250px] shrink-0 flex-col border-l border-[#e9ece6] bg-white xl:flex">
-          <div className="flex items-center justify-between border-b border-[#edf0eb] px-5 py-5">
-            <div>
-              <h3 className="text-[12px] font-semibold text-[#354238]">
-                Customer details
-              </h3>
-              <p className="mt-1 text-[9px] text-[#9aa39b]">
-                Profile & conversation context
-              </p>
-            </div>
-            <button
-              type="button"
-              aria-label="More customer options"
-              className="rounded-md p-1.5 text-[#89928b] hover:bg-[#f0f1eb]"
-            >
-              <MoreHorizontal size={16} />
-            </button>
+        <aside className="hidden w-[245px] shrink-0 flex-col border-l border-[var(--border)] bg-[var(--surface)] xl:flex">
+          <div className="border-b border-[var(--border)] px-5 py-5">
+            <h3 className="text-[12px] font-semibold text-[var(--text-primary)]">
+              Customer details
+            </h3>
+            <p className="mt-1 text-[9px] text-[var(--text-muted)]">
+              Profile & conversation context
+            </p>
           </div>
 
-          <div className="border-b border-[#edf0eb] px-5 py-6">
+          {/* Customer profile */}
+          <div className="border-b border-[var(--border)] px-5 py-6">
             <div className="flex flex-col items-center text-center">
-              <div className="flex h-[68px] w-[68px] items-center justify-center rounded-full border-[5px] border-[#f1f4ee] bg-[#e6ede3] text-[15px] font-semibold text-[#526a58]">
+              <div className="flex h-[68px] w-[68px] items-center justify-center rounded-full border-[5px] border-[var(--surface-muted)] bg-[var(--brand-soft)] text-[15px] font-semibold text-[var(--brand)]">
                 {selectedConversation.initials}
               </div>
 
-              <p className="mt-3 text-[13px] font-semibold text-[#303b34]">
+              <p className="mt-3 text-[13px] font-semibold text-[var(--text-primary)]">
                 {selectedConversation.name}
               </p>
-              <p className="mt-1 break-all text-[10px] text-[#89928b]">
+
+              <p className="mt-1 break-all text-[10px] text-[var(--text-muted)]">
                 {selectedConversation.email}
               </p>
 
-              <span className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-[#edf3eb] px-3 py-1.5 text-[9px] font-semibold text-[#527357]">
-                <span className="h-1.5 w-1.5 rounded-full bg-[#6d9a70]" />
+              <span className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-[var(--success-soft)] px-3 py-1.5 text-[9px] font-semibold text-[var(--success)]">
+                <span className="h-1.5 w-1.5 rounded-full bg-[var(--success)]" />
                 Customer
               </span>
             </div>
           </div>
 
           <div className="flex-1 space-y-6 overflow-y-auto p-5">
+            {/* Assignment */}
             <section>
-              <p className="mb-3 text-[9px] font-semibold uppercase tracking-[1.1px] text-[#9aa39b]">
+              <p className="mb-3 text-[9px] font-semibold uppercase tracking-[1.1px] text-[var(--text-muted)]">
                 Assignment
               </p>
 
-              <label className="mb-2 block text-[10px] font-medium text-[#69766c]">
+              <label className="mb-2 block text-[10px] font-medium text-[var(--text-secondary)]">
                 Assigned agent
               </label>
 
               <div className="relative">
                 <UserRound
                   size={14}
-                  className="absolute left-3 top-1/2 -translate-y-1/2 text-[#89928b]"
+                  className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--text-muted)]"
                 />
+
                 <select
                   value={selectedConversation.agent}
                   onChange={(event) =>
@@ -729,7 +754,7 @@ export default function InboxPage() {
                       agent: event.target.value,
                     })
                   }
-                  className="w-full appearance-none rounded-lg border border-[#e4e9e1] bg-white py-2.5 pl-9 pr-7 text-[10px] text-[#526056] outline-none transition focus:border-[#82977f]"
+                  className="w-full appearance-none rounded-lg border border-[var(--border)] bg-[var(--surface)] py-2.5 pl-9 pr-7 text-[10px] text-[var(--text-primary)] outline-none transition focus:border-[var(--accent)]"
                 >
                   {agents.map((agent) => (
                     <option key={agent} value={agent}>
@@ -737,17 +762,20 @@ export default function InboxPage() {
                     </option>
                   ))}
                 </select>
+
                 <ChevronDown
                   size={13}
-                  className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-[#89928b]"
+                  className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-[var(--text-muted)]"
                 />
               </div>
             </section>
 
+            {/* Priority */}
             <section>
-              <p className="mb-3 text-[9px] font-semibold uppercase tracking-[1.1px] text-[#9aa39b]">
+              <p className="mb-3 text-[9px] font-semibold uppercase tracking-[1.1px] text-[var(--text-muted)]">
                 Priority
               </p>
+
               <select
                 value={selectedConversation.priority}
                 onChange={(event) =>
@@ -755,7 +783,7 @@ export default function InboxPage() {
                     priority: event.target.value as Conversation["priority"],
                   })
                 }
-                className="w-full rounded-lg border border-[#e4e9e1] bg-white px-3 py-2.5 text-[10px] text-[#526056] outline-none transition focus:border-[#82977f]"
+                className="w-full rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 py-2.5 text-[10px] text-[var(--text-primary)] outline-none transition focus:border-[var(--accent)]"
               >
                 <option>Urgent</option>
                 <option>High</option>
@@ -763,10 +791,12 @@ export default function InboxPage() {
               </select>
             </section>
 
+            {/* Conversation information */}
             <section>
-              <p className="mb-3 text-[9px] font-semibold uppercase tracking-[1.1px] text-[#9aa39b]">
+              <p className="mb-3 text-[9px] font-semibold uppercase tracking-[1.1px] text-[var(--text-muted)]">
                 Conversation info
               </p>
+
               <div className="space-y-3">
                 {[
                   ["Reference", selectedConversation.id],
@@ -777,8 +807,10 @@ export default function InboxPage() {
                     key={label}
                     className="flex items-start justify-between gap-2 text-[10px]"
                   >
-                    <span className="text-[#929c94]">{label}</span>
-                    <span className="text-right font-medium text-[#354238]">
+                    <span className="text-[var(--text-muted)]">
+                      {label}
+                    </span>
+                    <span className="text-right font-medium text-[var(--text-primary)]">
                       {value}
                     </span>
                   </div>
@@ -786,14 +818,19 @@ export default function InboxPage() {
               </div>
             </section>
 
-            <section className="rounded-xl border border-[#edf0eb] bg-[#f8faf6] p-3.5">
+            {/* Customer history */}
+            <section className="rounded-xl border border-[var(--border)] bg-[var(--surface-muted)]/60 p-3.5">
               <div className="flex items-center gap-2">
-                <Clock3 size={13} className="text-[#6f856f]" />
-                <p className="text-[9px] font-semibold uppercase tracking-[0.8px] text-[#69766c]">
+                <Clock3
+                  size={13}
+                  className="text-[var(--text-secondary)]"
+                />
+                <p className="text-[9px] font-semibold uppercase tracking-[0.8px] text-[var(--text-secondary)]">
                   Customer history
                 </p>
               </div>
-              <p className="mt-2 text-[10px] leading-5 text-[#879188]">
+
+              <p className="mt-2 text-[10px] leading-5 text-[var(--text-muted)]">
                 Customer activity and order history will appear here when
                 customer data is connected.
               </p>

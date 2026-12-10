@@ -1,4 +1,5 @@
-import { useState } from "react";
+
+import { useRef, useState } from "react";
 import {
   Sparkles,
   MessageSquareText,
@@ -24,7 +25,8 @@ const sampleMessage =
 const sampleConversation = [
   {
     sender: "Customer",
-    message: "Hi, I am having trouble applying my discount code at checkout.",
+    message:
+      "Hi, I am having trouble applying my discount code at checkout.",
   },
   {
     sender: "Agent",
@@ -38,6 +40,34 @@ const sampleConversation = [
   },
 ];
 
+const tools = [
+  {
+    id: "reply" as Tool,
+    title: "Reply assistant",
+    description: "Create thoughtful customer responses",
+    icon: MessageSquareText,
+  },
+  {
+    id: "summary" as Tool,
+    title: "Conversation summary",
+    description: "Identify issues and next steps",
+    icon: FileText,
+  },
+  {
+    id: "sentiment" as Tool,
+    title: "Sentiment analysis",
+    description: "Understand customer emotions",
+    icon: HeartPulse,
+  },
+];
+
+const guidelines = [
+  "Acknowledge the customer's concern first.",
+  "Keep responses clear and easy to understand.",
+  "Avoid promising actions you cannot guarantee.",
+  "Always review suggestions before sending.",
+];
+
 export default function CopilotPage() {
   const [activeTool, setActiveTool] = useState<Tool>("reply");
   const [tone, setTone] = useState<Tone>("Professional");
@@ -48,75 +78,164 @@ export default function CopilotPage() {
   const [isGenerating, setIsGenerating] = useState(false);
   const [copied, setCopied] = useState(false);
 
-  function generateReply() {
-    if (!customerMessage.trim()) return;
+  const generationTimer = useRef<ReturnType<typeof setTimeout> | null>(
+    null,
+  );
 
+  function clearGenerationTimer() {
+    if (generationTimer.current) {
+      clearTimeout(generationTimer.current);
+      generationTimer.current = null;
+    }
+  }
+
+  function clearResults() {
+    clearGenerationTimer();
+    setReply("");
+    setSummary("");
+    setSentiment("");
+    setCopied(false);
+    setIsGenerating(false);
+  }
+
+  function generateReply() {
+    const message = customerMessage.trim().toLowerCase();
+    if (!message || isGenerating) return;
+
+    clearGenerationTimer();
     setIsGenerating(true);
     setCopied(false);
-
-    const message = customerMessage.toLowerCase();
 
     let generatedReply = "";
 
     if (message.includes("refund") || message.includes("money back")) {
       generatedReply =
-        "Thank you for reaching out. I understand your concern regarding the refund. I'd be happy to look into this for you. Please share your order number so I can check the refund status and guide you through the next steps.";
+        "Thank you for contacting us about your refund. I'm sorry for any inconvenience. Could you please share your order number? I'll review the refund status and help you understand the next steps.";
     } else if (
       message.includes("delivery") ||
       message.includes("shipping") ||
-      message.includes("order")
+      message.includes("tracking")
     ) {
       generatedReply =
-        "Thank you for bringing this to our attention. I understand how important it is to receive your order on time. Please share your order number so I can review the latest delivery details and help resolve this for you.";
+        "Thank you for bringing this to our attention. I understand that receiving your order on time is important. Could you please share your order number? I'll help you check the latest delivery status.";
     } else if (
       message.includes("discount") ||
       message.includes("code") ||
       message.includes("promotion")
     ) {
       generatedReply =
-        "Thank you for letting us know about the issue with your discount code. I'm sorry for the inconvenience. I'd be happy to investigate this for you. Please share your order details so we can verify the promotion and help you apply the discount.";
+        "Thank you for letting us know about the discount code issue. I'm sorry it hasn't worked as expected. Could you please share your order details and the discount code? We'll review its eligibility and help you find a solution.";
+    } else if (
+      message.includes("cancel") ||
+      message.includes("cancellation")
+    ) {
+      generatedReply =
+        "Thank you for reaching out. I can help you with your cancellation request. Please share your order number so we can check its current status and guide you through the available options.";
     } else {
       generatedReply =
-        "Thank you for contacting our support team. I understand your concern and I'm sorry for the inconvenience. We appreciate you bringing this to our attention. Could you share a few more details so I can investigate and help you find the right solution?";
+        "Thank you for contacting our support team. I'm sorry you're experiencing this issue. Could you share a few more details so I can better understand your concern and help you with the next steps?";
     }
 
     if (tone === "Friendly") {
-      generatedReply =
-        "Hi there! Thanks for reaching out. " +
-        generatedReply.replace(
-          "Thank you for contacting our support team. ",
-          "",
+      generatedReply = generatedReply
+        .replace(
+          "Thank you for contacting us",
+          "Hi there! Thanks for reaching out",
+        )
+        .replace(
+          "Thank you for bringing this to our attention",
+          "Hi there! Thanks for letting us know",
+        )
+        .replace(
+          "Thank you for letting us know",
+          "Thanks for reaching out",
+        )
+        .replace(
+          "Thank you for reaching out",
+          "Hi there! Thanks for reaching out",
         );
     }
 
     if (tone === "Concise") {
       generatedReply =
-        "Sorry for the inconvenience. Please share your order details so I can look into this and help resolve the issue.";
+        "I'm sorry for the inconvenience. Please share your order details so I can review the issue and help you with the next steps.";
     }
 
-    setTimeout(() => {
+    generationTimer.current = setTimeout(() => {
       setReply(generatedReply);
       setIsGenerating(false);
-    }, 600);
+      generationTimer.current = null;
+    }, 550);
   }
 
   function generateSummary() {
-    setIsGenerating(true);
+    const message = customerMessage.trim();
+    if (!message || isGenerating) return;
 
-    setTimeout(() => {
+    clearGenerationTimer();
+    setIsGenerating(true);
+    setCopied(false);
+
+    generationTimer.current = setTimeout(() => {
+      const lowerMessage = message.toLowerCase();
+
+      let issue = "The customer has contacted support with a concern.";
+      let nextStep =
+        "Review the customer's message and request any missing details.";
+
+      if (
+        lowerMessage.includes("discount") ||
+        lowerMessage.includes("promotion") ||
+        lowerMessage.includes("code")
+      ) {
+        issue = "The customer is experiencing a discount or promotion issue.";
+        nextStep =
+          "Verify the discount code, promotion validity and eligibility.";
+      } else if (
+        lowerMessage.includes("refund") ||
+        lowerMessage.includes("money back")
+      ) {
+        issue = "The customer is requesting help with a refund.";
+        nextStep =
+          "Request the order number and review the refund status.";
+      } else if (
+        lowerMessage.includes("delivery") ||
+        lowerMessage.includes("shipping")
+      ) {
+        issue = "The customer is experiencing a delivery or shipping concern.";
+        nextStep =
+          "Check the order tracking information and provide an update.";
+      } else if (
+        lowerMessage.includes("cancel") ||
+        lowerMessage.includes("cancellation")
+      ) {
+        issue = "The customer wants assistance with an order cancellation.";
+        nextStep =
+          "Verify the order status and check whether cancellation is possible.";
+      }
+
       setSummary(
-        "The customer is experiencing an issue applying the SAVE20 discount code during checkout. They have already tried a different browser and checked the promotion terms, but the error persists.\n\nThe customer needs assistance verifying the promotion and resolving the checkout issue.\n\nRecommended next step: Request the order details and verify the discount code eligibility.",
+        [
+          `Issue identified: ${issue}`,
+          `Customer message: ${message}`,
+          `Recommended next step: ${nextStep}`,
+        ].join("\n\n"),
       );
+
       setIsGenerating(false);
-    }, 600);
+      generationTimer.current = null;
+    }, 550);
   }
 
   function analyzeSentiment() {
+    const message = customerMessage.trim().toLowerCase();
+    if (!message || isGenerating) return;
+
+    clearGenerationTimer();
     setIsGenerating(true);
+    setCopied(false);
 
-    setTimeout(() => {
-      const message = customerMessage.toLowerCase();
-
+    generationTimer.current = setTimeout(() => {
       const negativeWords = [
         "angry",
         "frustrated",
@@ -132,6 +251,12 @@ export default function CopilotPage() {
         "cannot",
         "trouble",
         "wrong",
+        "unhappy",
+        "not happy",
+        "poor",
+        "worst",
+        "late",
+        "broken",
       ];
 
       const positiveWords = [
@@ -143,6 +268,10 @@ export default function CopilotPage() {
         "amazing",
         "appreciate",
         "wonderful",
+        "perfect",
+        "helpful",
+        "satisfied",
+        "awesome",
       ];
 
       const negativeCount = negativeWords.filter((word) =>
@@ -153,29 +282,38 @@ export default function CopilotPage() {
         message.includes(word),
       ).length;
 
+      let result = "";
+
       if (negativeCount > positiveCount) {
-        setSentiment(
-          "Negative — The customer appears frustrated because the discount code is not working despite trying multiple solutions. Acknowledge the inconvenience and offer a clear next step.",
-        );
+        result =
+          "Negative — The customer may be experiencing frustration or dissatisfaction. Acknowledge their concern, avoid defensive language, and provide a clear next step.";
       } else if (positiveCount > negativeCount) {
-        setSentiment(
-          "Positive — The customer uses appreciative or positive language. Maintain the helpful tone and continue providing support.",
-        );
+        result =
+          "Positive — The customer is using appreciative or satisfied language. Maintain the helpful tone and continue providing clear support.";
       } else {
-        setSentiment(
-          "Neutral — The customer communicates their request without strong positive or negative language. Respond clearly and professionally.",
-        );
+        result =
+          "Neutral — The message does not contain strong positive or negative signals. Respond professionally and focus on understanding the customer's request.";
       }
 
+      setSentiment(result);
       setIsGenerating(false);
-    }, 600);
+      generationTimer.current = null;
+    }, 550);
   }
 
-  function copyReply() {
-    if (!reply) return;
+  async function copyText(text: string) {
+    if (!text) return;
 
-    void navigator.clipboard.writeText(reply);
-    setCopied(true);
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopied(true);
+
+      setTimeout(() => {
+        setCopied(false);
+      }, 1800);
+    } catch {
+      setCopied(false);
+    }
   }
 
   function runTool() {
@@ -184,62 +322,72 @@ export default function CopilotPage() {
     if (activeTool === "sentiment") analyzeSentiment();
   }
 
+  const activeTitle =
+    activeTool === "reply"
+      ? "Reply assistant"
+      : activeTool === "summary"
+        ? "Conversation summary"
+        : "Sentiment analysis";
+
+  const activeDescription =
+    activeTool === "reply"
+      ? "Create a thoughtful response for your customer."
+      : activeTool === "summary"
+        ? "Identify the main issue and recommended next steps."
+        : "Understand the customer's tone and emotional context.";
+
+  const activeResult =
+    activeTool === "reply"
+      ? reply
+      : activeTool === "summary"
+        ? summary
+        : sentiment;
+
   return (
-    <div className="space-y-7 pb-8">
-      {/* Header */}
-      <div>
-        <p className="text-xs text-[#8b948c]">Acme Workspace / Insights</p>
-        <div className="mt-2 flex items-center gap-3">
-          <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-[#e9eee7] text-[#526c55]">
+    <div className="mx-auto w-full max-w-[1500px] space-y-6 pb-8">
+      {/* Page header */}
+      <header className="pd-page-enter">
+        <p className="text-xs text-[var(--text-muted)]">
+          Workspace <span className="mx-1">/</span> Insights
+        </p>
+
+        <div className="mt-3 flex items-center gap-3">
+          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-[var(--border)] bg-[var(--brand-soft)] text-[var(--brand)]">
             <Sparkles size={20} />
           </div>
+
           <div>
-            <h1 className="text-2xl font-semibold tracking-tight text-[#25352d]">
+            <h1 className="text-xl font-semibold tracking-tight text-[var(--text-primary)] sm:text-2xl">
               AI Copilot
             </h1>
-            <p className="mt-1 text-sm text-[#78837a]">
+            <p className="mt-1 text-sm text-[var(--text-secondary)]">
               Your assistant for faster, more thoughtful customer support.
             </p>
           </div>
         </div>
-      </div>
+      </header>
 
-      {/* Notice */}
-      <div className="flex items-start gap-3 rounded-lg border border-[#e5e8e1] bg-[#fafbf8] p-4">
-        <ShieldCheck size={17} className="mt-0.5 shrink-0 text-[#82917f]" />
-        <div>
-          <p className="text-xs font-medium text-[#526057]">
+      {/* Prototype notice */}
+      <section className="flex items-start gap-3 rounded-xl border border-[var(--border)] bg-[var(--surface)] px-4 py-3.5">
+        <ShieldCheck
+          size={17}
+          className="mt-0.5 shrink-0 text-[var(--brand)]"
+        />
+
+        <div className="min-w-0">
+          <p className="text-sm font-medium text-[var(--text-primary)]">
             AI assistance workspace
           </p>
-          <p className="mt-1 text-xs leading-5 text-[#89928b]">
-            Suggestions are generated from sample logic in this frontend
-            prototype. Always review responses before sending them to customers.
+          <p className="mt-1 text-xs leading-5 text-[var(--text-secondary)]">
+            Suggestions currently use sample keyword-based logic in this
+            frontend prototype. Always review responses before sending them.
           </p>
         </div>
-      </div>
+      </section>
 
       {/* Tool navigation */}
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-        {[
-          {
-            id: "reply" as Tool,
-            title: "Reply assistant",
-            description: "Create customer responses",
-            icon: MessageSquareText,
-          },
-          {
-            id: "summary" as Tool,
-            title: "Conversation summary",
-            description: "Understand conversations faster",
-            icon: FileText,
-          },
-          {
-            id: "sentiment" as Tool,
-            title: "Sentiment analysis",
-            description: "Understand customer emotions",
-            icon: HeartPulse,
-          },
-        ].map((tool) => {
+      <section className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+        {tools.map((tool) => {
           const Icon = tool.icon;
           const selected = activeTool === tool.id;
 
@@ -249,110 +397,152 @@ export default function CopilotPage() {
               type="button"
               onClick={() => {
                 setActiveTool(tool.id);
-                setIsGenerating(false);
+                clearResults();
               }}
-              className={`rounded-lg border p-4 text-left transition ${
+              aria-pressed={selected}
+              className={`group rounded-xl border p-4 text-left transition-all duration-200 ${
                 selected
-                  ? "border-[#82977f] bg-[#f2f5ef]"
-                  : "border-[#e5e8e1] bg-white hover:bg-[#fafbf8]"
+                  ? "border-[var(--brand)] bg-[var(--brand-soft)] shadow-sm"
+                  : "border-[var(--border)] bg-[var(--surface)] hover:-translate-y-0.5 hover:border-[var(--border-strong)] hover:shadow-sm"
               }`}
             >
               <div className="flex items-center justify-between">
                 <Icon
-                  size={18}
-                  className={selected ? "text-[#526c55]" : "text-[#89928b]"}
+                  size={19}
+                  className={`transition-colors ${
+                    selected
+                      ? "text-[var(--brand)]"
+                      : "text-[var(--text-secondary)] group-hover:text-[var(--brand)]"
+                  }`}
                 />
+
                 {selected && (
-                  <span className="h-2 w-2 rounded-full bg-[#82977f]" />
+                  <span className="rounded-full bg-[var(--brand)] px-2 py-1 text-[10px] font-semibold tracking-wide text-white">
+                    ACTIVE
+                  </span>
                 )}
               </div>
-              <p className="mt-4 text-sm font-semibold text-[#354238]">
+
+              <p className="mt-4 text-sm font-semibold text-[var(--text-primary)]">
                 {tool.title}
               </p>
-              <p className="mt-1 text-xs text-[#89928b]">{tool.description}</p>
+              <p className="mt-1 text-xs leading-5 text-[var(--text-secondary)]">
+                {tool.description}
+              </p>
             </button>
           );
         })}
-      </div>
+      </section>
 
-      {/* Workspace */}
-      <div className="grid grid-cols-1 gap-5 xl:grid-cols-[1fr_340px]">
-        <section className="min-w-0 overflow-hidden rounded-lg border border-[#e5e8e1] bg-white">
-          <div className="flex items-center justify-between border-b border-[#edf0ea] p-5">
-            <div>
-              <h2 className="text-sm font-semibold text-[#354238]">
-                {activeTool === "reply"
-                  ? "Reply assistant"
-                  : activeTool === "summary"
-                    ? "Conversation summary"
-                    : "Sentiment analysis"}
+      {/* Main workspace */}
+      <div className="grid min-w-0 grid-cols-1 items-start gap-5 xl:grid-cols-[minmax(0,1fr)_300px]">
+        {/* Editor */}
+        <section className="min-w-0 overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--surface)] shadow-sm">
+          <div className="flex items-center justify-between gap-3 border-b border-[var(--border)] px-5 py-4">
+            <div className="min-w-0">
+              <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-[var(--text-muted)]">
+                Copilot workspace
+              </p>
+              <h2 className="mt-1 text-base font-semibold text-[var(--text-primary)]">
+                {activeTitle}
               </h2>
-              <p className="mt-1 text-xs text-[#89928b]">
-                Work with customer conversation context.
+              <p className="mt-1 text-xs text-[var(--text-secondary)]">
+                {activeDescription}
               </p>
             </div>
-            <WandSparkles size={18} className="text-[#82917f]" />
+
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[var(--brand-soft)] text-[var(--brand)]">
+              <WandSparkles size={18} />
+            </div>
           </div>
 
-          <div className="space-y-5 p-5">
+          <div className="space-y-5 p-4 sm:p-5">
+            {/* Customer message */}
             <div>
-              <label className="mb-2 block text-xs font-medium text-[#526057]">
-                Customer message
-              </label>
+              <div className="mb-2 flex items-center justify-between gap-3">
+                <label
+                  htmlFor="customer-message"
+                  className="text-sm font-semibold text-[var(--text-primary)]"
+                >
+                  Customer message
+                </label>
+
+                <span className="rounded-md bg-[var(--surface-muted)] px-2 py-1 text-[10px] font-medium text-[var(--text-secondary)]">
+                  INPUT
+                </span>
+              </div>
+
               <textarea
+                id="customer-message"
                 value={customerMessage}
-                onChange={(event) => setCustomerMessage(event.target.value)}
+                onChange={(event) => {
+                  setCustomerMessage(event.target.value);
+                  clearResults();
+                }}
                 rows={5}
                 placeholder="Paste a customer message here..."
-                className="w-full resize-y rounded-md border border-[#e2e5dd] bg-[#fafbf8] p-3 text-sm leading-6 text-[#526057] outline-none focus:border-[#82977f]"
+                className="w-full resize-y rounded-lg border border-[var(--border)] bg-[var(--surface-muted)] p-4 text-sm leading-6 text-[var(--text-primary)] outline-none transition-colors placeholder:text-[var(--text-muted)] focus:border-[var(--brand)] focus:ring-2 focus:ring-[var(--brand)]/10"
               />
-              <div className="mt-2 flex justify-between">
-                <span className="text-[10px] text-[#a0aaa1]">
-                  Input context
+
+              <div className="mt-2 flex items-center justify-between gap-3">
+                <span className="text-xs text-[var(--text-muted)]">
+                  Conversation context
                 </span>
-                <span className="text-[10px] tabular-nums text-[#a0aaa1]">
+                <span className="text-xs tabular-nums text-[var(--text-muted)]">
                   {customerMessage.length} characters
                 </span>
               </div>
             </div>
 
+            {/* Tone selection */}
             {activeTool === "reply" && (
               <div>
-                <label className="mb-2 block text-xs font-medium text-[#526057]">
+                <label
+                  htmlFor="response-tone"
+                  className="mb-2 block text-sm font-semibold text-[var(--text-primary)]"
+                >
                   Response tone
                 </label>
+
                 <div className="relative">
                   <select
+                    id="response-tone"
                     value={tone}
-                    onChange={(event) => setTone(event.target.value as Tone)}
-                    className="w-full appearance-none rounded-md border border-[#e2e5dd] bg-white px-3 py-3 pr-9 text-xs text-[#526057] outline-none focus:border-[#82977f]"
+                    onChange={(event) => {
+                      setTone(event.target.value as Tone);
+                      setReply("");
+                      setCopied(false);
+                    }}
+                    className="w-full appearance-none rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 py-3 pr-10 text-sm text-[var(--text-primary)] outline-none transition-colors focus:border-[var(--brand)]"
                   >
                     <option>Professional</option>
                     <option>Friendly</option>
                     <option>Concise</option>
                   </select>
+
                   <ChevronDown
-                    size={14}
-                    className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-[#89928b]"
+                    size={15}
+                    className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-[var(--text-muted)]"
                   />
                 </div>
               </div>
             )}
 
+            {/* Generate action */}
             <button
               type="button"
               onClick={runTool}
               disabled={!customerMessage.trim() || isGenerating}
-              className="flex w-full items-center justify-center gap-2 rounded-md bg-[#243b32] py-3 text-xs font-medium text-white transition hover:bg-[#355345] disabled:cursor-not-allowed disabled:opacity-50"
+              className="flex w-full items-center justify-center gap-2 rounded-lg bg-[var(--brand)] px-4 py-3.5 text-sm font-semibold text-white shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:bg-[var(--brand-hover)] hover:shadow-md active:translate-y-0 disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:translate-y-0"
             >
               {isGenerating ? (
                 <>
-                  <RefreshCw size={14} className="animate-spin" />
+                  <RefreshCw size={15} className="animate-spin" />
                   Processing...
                 </>
               ) : (
                 <>
-                  <Sparkles size={14} />
+                  <Sparkles size={15} />
                   {activeTool === "reply"
                     ? "Generate reply"
                     : activeTool === "summary"
@@ -362,116 +552,131 @@ export default function CopilotPage() {
               )}
             </button>
 
-            {/* Reply output */}
-            {activeTool === "reply" && reply && (
-              <div className="rounded-lg border border-[#dfe7dc] bg-[#fafcf9] p-4">
-                <div className="flex items-center justify-between gap-3">
-                  <p className="text-xs font-semibold text-[#354238]">
-                    Suggested response
-                  </p>
-                  <span className="text-[10px] text-[#82917f]">Draft</span>
+            {/* Results */}
+            {activeResult && !isGenerating && (
+              <div className="pd-fade-in rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4 shadow-sm sm:p-5">
+                <div className="flex items-start justify-between gap-3">
+                  <div>
+                    <p className="text-sm font-semibold text-[var(--text-primary)]">
+                      {activeTool === "reply"
+                        ? "Suggested response"
+                        : activeTool === "summary"
+                          ? "Conversation summary"
+                          : "Analysis result"}
+                    </p>
+                    <p className="mt-1 text-xs leading-5 text-[var(--text-muted)]">
+                      Review this suggestion before using it.
+                    </p>
+                  </div>
+
+                  <span className="shrink-0 rounded-md border border-[var(--border)] bg-[var(--surface-muted)] px-2 py-1 text-[10px] font-semibold uppercase tracking-wide text-[var(--text-secondary)]">
+                    Draft
+                  </span>
                 </div>
-                <p className="mt-4 whitespace-pre-line text-sm leading-7 text-[#526057]">
-                  {reply}
-                </p>
-                <div className="mt-4 flex flex-wrap gap-2 border-t border-[#e7ece4] pt-4">
+
+                {activeTool === "sentiment" ? (
+                  <div className="mt-4 flex items-start gap-3 rounded-lg bg-[var(--surface-muted)] p-3">
+                    <HeartPulse
+                      size={18}
+                      className="mt-0.5 shrink-0 text-[var(--brand)]"
+                    />
+                    <p className="text-sm leading-7 text-[var(--text-primary)]">
+                      {sentiment}
+                    </p>
+                  </div>
+                ) : (
+                  <p className="mt-4 whitespace-pre-line text-sm leading-7 text-[var(--text-primary)]">
+                    {activeResult}
+                  </p>
+                )}
+
+                <div className="mt-4 flex flex-wrap gap-2 border-t border-[var(--border)] pt-4">
                   <button
                     type="button"
-                    onClick={copyReply}
-                    className="flex items-center gap-2 rounded-md border border-[#e2e5dd] bg-white px-3 py-2 text-xs font-medium text-[#526057] hover:bg-[#f2f5ef]"
+                    onClick={() => copyText(activeResult)}
+                    className="flex items-center gap-2 rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-xs font-semibold text-[var(--text-primary)] transition-colors hover:bg-[var(--surface-muted)]"
                   >
                     {copied ? <Check size={14} /> : <Copy size={14} />}
-                    {copied ? "Copied" : "Copy response"}
+                    {copied ? "Copied" : "Copy"}
                   </button>
-                  <button
-                    type="button"
-                    onClick={generateReply}
-                    className="flex items-center gap-2 rounded-md border border-[#e2e5dd] bg-white px-3 py-2 text-xs font-medium text-[#526057] hover:bg-[#f2f5ef]"
-                  >
-                    <RefreshCw size={13} />
-                    Regenerate
-                  </button>
+
+                  {activeTool === "reply" && (
+                    <button
+                      type="button"
+                      onClick={generateReply}
+                      disabled={isGenerating}
+                      className="flex items-center gap-2 rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-xs font-semibold text-[var(--text-primary)] transition-colors hover:bg-[var(--surface-muted)] disabled:opacity-50"
+                    >
+                      <RefreshCw size={13} />
+                      Regenerate
+                    </button>
+                  )}
                 </div>
-              </div>
-            )}
-
-            {/* Summary output */}
-            {activeTool === "summary" && summary && (
-              <div className="rounded-lg border border-[#dfe7dc] bg-[#fafcf9] p-4">
-                <p className="text-xs font-semibold text-[#354238]">
-                  Conversation summary
-                </p>
-                <p className="mt-4 whitespace-pre-line text-sm leading-7 text-[#526057]">
-                  {summary}
-                </p>
-                <button
-                  type="button"
-                  onClick={() => {
-                    void navigator.clipboard.writeText(summary);
-                  }}
-                  className="mt-4 flex items-center gap-2 border-t border-[#e7ece4] pt-4 text-xs font-medium text-[#526057] hover:text-[#243b32]"
-                >
-                  <Copy size={14} />
-                  Copy summary
-                </button>
-              </div>
-            )}
-
-            {/* Sentiment output */}
-            {activeTool === "sentiment" && sentiment && (
-              <div className="rounded-lg border border-[#dfe7dc] bg-[#fafcf9] p-4">
-                <p className="text-xs font-semibold text-[#354238]">
-                  Analysis result
-                </p>
-                <p className="mt-4 text-sm leading-7 text-[#526057]">
-                  {sentiment}
-                </p>
               </div>
             )}
           </div>
         </section>
 
-        {/* Context panel */}
+        {/* Context sidebar */}
         <aside className="space-y-4">
-          <section className="rounded-lg border border-[#e5e8e1] bg-white p-5">
+          {/* Guidelines */}
+          <section className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4">
             <div className="flex items-center gap-2">
-              <Lightbulb size={16} className="text-[#82917f]" />
-              <h3 className="text-xs font-semibold text-[#354238]">
+              <Lightbulb
+                size={16}
+                className="text-[var(--brand)]"
+              />
+              <h3 className="text-sm font-semibold text-[var(--text-primary)]">
                 Copilot guidelines
               </h3>
             </div>
+
             <div className="mt-4 space-y-4">
-              {[
-                "Acknowledge the customer's concern first.",
-                "Keep responses clear and easy to understand.",
-                "Avoid promising actions you cannot guarantee.",
-                "Always review AI suggestions before sending.",
-              ].map((item, index) => (
-                <div key={item} className="flex gap-3">
-                  <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#eef2eb] text-[10px] font-medium text-[#617653]">
+              {guidelines.map((item, index) => (
+                <div key={item} className="flex items-start gap-3">
+                  <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[var(--surface-muted)] text-xs font-medium text-[var(--text-secondary)]">
                     {index + 1}
                   </span>
-                  <p className="text-xs leading-5 text-[#78837a]">{item}</p>
+
+                  <p className="pt-0.5 text-xs leading-5 text-[var(--text-secondary)]">
+                    {item}
+                  </p>
                 </div>
               ))}
             </div>
           </section>
 
-          <section className="rounded-lg border border-[#e5e8e1] bg-white p-5">
+          {/* Sample conversation */}
+          <section className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4">
             <div className="flex items-center gap-2">
-              <Clock3 size={16} className="text-[#82917f]" />
-              <h3 className="text-xs font-semibold text-[#354238]">
+              <Clock3
+                size={16}
+                className="text-[var(--brand)]"
+              />
+              <h3 className="text-sm font-semibold text-[var(--text-primary)]">
                 Sample conversation
               </h3>
             </div>
+
+            <p className="mt-1 text-xs text-[var(--text-muted)]">
+              Example context for testing the tools.
+            </p>
+
             <div className="mt-4 space-y-4">
               {sampleConversation.map((item, index) => (
                 <div key={index}>
-                  <p className="mb-1 text-[10px] font-medium text-[#89928b]">
+                  <p className="mb-1.5 text-xs font-semibold text-[var(--text-secondary)]">
                     {item.sender}
                   </p>
-                  <div className="rounded-md bg-[#f7f8f4] p-3">
-                    <p className="text-xs leading-5 text-[#647168]">
+
+                  <div
+                    className={`rounded-lg border p-3 ${
+                      item.sender === "Agent"
+                        ? "border-[var(--brand)]/20 bg-[var(--brand-soft)]"
+                        : "border-[var(--border)] bg-[var(--surface-muted)]"
+                    }`}
+                  >
+                    <p className="text-xs leading-5 text-[var(--text-primary)]">
                       {item.message}
                     </p>
                   </div>
@@ -480,16 +685,21 @@ export default function CopilotPage() {
             </div>
           </section>
 
-          <section className="rounded-lg border border-[#e5e8e1] bg-[#fafbf8] p-4">
+          {/* Information */}
+          <section className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4">
             <div className="flex items-center gap-2">
-              <Send size={14} className="text-[#82917f]" />
-              <p className="text-xs font-medium text-[#526057]">
-                Designed for support teams
+              <Send
+                size={15}
+                className="text-[var(--brand)]"
+              />
+              <p className="text-sm font-semibold text-[var(--text-primary)]">
+                Support workspace
               </p>
             </div>
-            <p className="mt-2 text-[11px] leading-5 text-[#89928b]">
-              Copilot helps agents draft, understand, and review customer
-              conversations in one workspace.
+
+            <p className="mt-2 text-xs leading-5 text-[var(--text-secondary)]">
+              Draft, understand, and review customer conversations from one
+              workspace.
             </p>
           </section>
         </aside>

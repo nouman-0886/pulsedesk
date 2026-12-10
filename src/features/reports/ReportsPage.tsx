@@ -9,6 +9,7 @@ import {
   MessageSquare,
   Target,
   Ticket,
+  TrendingUp,
 } from "lucide-react";
 import {
   Bar,
@@ -28,7 +29,10 @@ import {
 
 type Period = "7 days" | "30 days" | "90 days";
 
-const trendData: Record<Period, { label: string; received: number; resolved: number }[]> = {
+const trendData: Record<
+  Period,
+  { label: string; received: number; resolved: number }[]
+> = {
   "7 days": [
     { label: "Mon", received: 42, resolved: 35 },
     { label: "Tue", received: 56, resolved: 44 },
@@ -61,22 +65,29 @@ const agentData = [
 
 const statusData = [
   { name: "Resolved", value: 58, color: "#82977f" },
-  { name: "Open", value: 24, color: "#c5a66b" },
+  { name: "Open", value: 24, color: "#c17b58" },
   { name: "In Progress", value: 18, color: "#8795a3" },
 ];
 
 const priorityData = [
-  { name: "Urgent", value: 12 },
-  { name: "High", value: 34 },
-  { name: "Normal", value: 56 },
-  { name: "Low", value: 21 },
+  { name: "Urgent", value: 12, color: "#c17b58" },
+  { name: "High", value: 34, color: "#c5a66b" },
+  { name: "Normal", value: 56, color: "#82977f" },
+  { name: "Low", value: 21, color: "#8795a3" },
 ];
 
 const tooltipStyle = {
-  border: "1px solid #e5e8e1",
-  borderRadius: "8px",
+  border: "1px solid var(--border)",
+  borderRadius: "10px",
   fontSize: "12px",
-  backgroundColor: "#ffffff",
+  backgroundColor: "var(--surface-raised)",
+  color: "var(--text-primary)",
+  boxShadow: "0 8px 24px rgba(0,0,0,0.08)",
+};
+
+const axisStyle = {
+  fontSize: 11,
+  fill: "var(--text-muted)",
 };
 
 function MetricCard({
@@ -86,6 +97,7 @@ function MetricCard({
   positive,
   note,
   icon: Icon,
+  featured = false,
 }: {
   label: string;
   value: string;
@@ -93,22 +105,52 @@ function MetricCard({
   positive: boolean;
   note: string;
   icon: typeof Ticket;
+  featured?: boolean;
 }) {
   return (
-    <div className="rounded-lg border border-[#e5e8e1] bg-white p-4">
+    <div
+      className={`group relative overflow-hidden rounded-xl border p-5 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md ${
+        featured
+          ? "border-[#243f36] bg-[#243f36] text-white"
+          : "border-[var(--border)] bg-[var(--surface)]"
+      }`}
+    >
       <div className="flex items-center justify-between">
-        <p className="text-xs text-[#78837a]">{label}</p>
-        <Icon size={17} className="text-[#82917f]" />
+        <p
+          className={`text-xs font-medium ${
+            featured ? "text-white/70" : "text-[var(--text-secondary)]"
+          }`}
+        >
+          {label}
+        </p>
+
+        <div
+          className={`flex h-9 w-9 items-center justify-center rounded-lg ${
+            featured
+              ? "bg-white/10 text-white"
+              : "bg-[var(--surface-muted)] text-[var(--brand)]"
+          }`}
+        >
+          <Icon size={17} />
+        </div>
       </div>
 
-      <p className="mt-4 text-2xl font-semibold tabular-nums text-[#25352d]">
+      <p
+        className={`mt-5 text-3xl font-semibold tracking-tight tabular-nums ${
+          featured ? "text-white" : "text-[var(--text-primary)]"
+        }`}
+      >
         {value}
       </p>
 
-      <div className="mt-2 flex flex-wrap items-center gap-1.5">
+      <div className="mt-3 flex flex-wrap items-center gap-2">
         <span
-          className={`flex items-center gap-0.5 text-[10px] font-medium ${
-            positive ? "text-[#66836a]" : "text-[#a47758]"
+          className={`inline-flex items-center gap-0.5 rounded-md px-1.5 py-1 text-[10px] font-semibold ${
+            featured
+              ? "bg-white/10 text-white"
+              : positive
+                ? "bg-[#e5eee4] text-[#527657]"
+                : "bg-[#f2e5dc] text-[#a56b4c]"
           }`}
         >
           {positive ? (
@@ -118,8 +160,41 @@ function MetricCard({
           )}
           {change}
         </span>
-        <span className="text-[10px] text-[#9aa29b]">{note}</span>
+
+        <span
+          className={`text-[10px] ${
+            featured ? "text-white/60" : "text-[var(--text-muted)]"
+          }`}
+        >
+          {note}
+        </span>
       </div>
+    </div>
+  );
+}
+
+function ChartHeading({
+  eyebrow,
+  title,
+  description,
+}: {
+  eyebrow?: string;
+  title: string;
+  description: string;
+}) {
+  return (
+    <div>
+      {eyebrow && (
+        <p className="mb-2 text-[10px] font-semibold uppercase tracking-[0.15em] text-[var(--accent)]">
+          {eyebrow}
+        </p>
+      )}
+      <h2 className="text-sm font-semibold text-[var(--text-primary)]">
+        {title}
+      </h2>
+      <p className="mt-1 text-xs text-[var(--text-secondary)]">
+        {description}
+      </p>
     </div>
   );
 }
@@ -143,8 +218,34 @@ export default function ReportsPage() {
     (totalResolved / Math.max(totalReceived, 1)) * 100,
   );
 
-  function exportReport() {
+  const exportReport = () => {
     const rows = [
+      ["PulseDesk - Support Performance Report"],
+      ["Selected period", period],
+      [],
+      ["Ticket volume"],
+      ["Period", "Received", "Resolved"],
+      ...currentTrend.map((item) => [
+        item.label,
+        String(item.received),
+        String(item.resolved),
+      ]),
+      [],
+      ["Ticket status"],
+      ["Status", "Percentage"],
+      ...statusData.map((item) => [
+        item.name,
+        `${item.value}%`,
+      ]),
+      [],
+      ["Ticket priority"],
+      ["Priority", "Tickets"],
+      ...priorityData.map((item) => [
+        item.name,
+        String(item.value),
+      ]),
+      [],
+      ["Agent performance"],
       ["Agent", "Assigned tickets", "Resolved tickets"],
       ...agentData.map((agent) => [
         agent.name,
@@ -154,10 +255,17 @@ export default function ReportsPage() {
     ];
 
     const csv = rows
-      .map((row) => row.map((cell) => `"${cell}"`).join(","))
+      .map((row) =>
+        row
+          .map((cell) => {
+            const value = String(cell ?? "");
+            return `"${value.replace(/"/g, '""')}"`;
+          })
+          .join(","),
+      )
       .join("\n");
 
-    const blob = new Blob([csv], {
+    const blob = new Blob(["\uFEFF" + csv], {
       type: "text/csv;charset=utf-8;",
     });
 
@@ -165,33 +273,45 @@ export default function ReportsPage() {
     const link = document.createElement("a");
 
     link.href = url;
-    link.download = "pulsedesk-agent-report.csv";
+    link.download = `pulsedesk-report-${period.replace(" ", "-")}.csv`;
     link.click();
 
-    URL.revokeObjectURL(url);
-  }
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+  };
 
   return (
-    <div className="space-y-7 pb-8">
-      {/* Page heading */}
-      <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+    <div className="mx-auto w-full max-w-[1400px] space-y-7 pb-10 pd-page-enter">
+      {/* Page header */}
+      <header className="flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
         <div>
-          <p className="text-xs text-[#8b948c]">
-            Acme Workspace / Insights
+          <p className="text-xs text-[var(--text-muted)]">
+            Workspace <span className="mx-1">/</span> Insights
           </p>
-          <h1 className="mt-2 text-2xl font-semibold tracking-tight text-[#25352d]">
-            Reports & Analytics
-          </h1>
-          <p className="mt-1 text-sm text-[#78837a]">
-            Understand support performance and track team efficiency.
+
+          <div className="mt-2 flex flex-wrap items-center gap-3">
+            <h1 className="text-2xl font-semibold tracking-tight text-[var(--text-primary)]">
+              Reports & Analytics
+            </h1>
+            <span className="rounded-full border border-[var(--border)] bg-[var(--surface)] px-2.5 py-1 text-[10px] font-medium text-[var(--text-secondary)]">
+              Performance overview
+            </span>
+          </div>
+
+          <p className="mt-2 max-w-xl text-sm leading-6 text-[var(--text-secondary)]">
+            Monitor support activity, understand team performance and identify
+            operational trends.
           </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
+          <label className="sr-only" htmlFor="report-period">
+            Report period
+          </label>
           <select
+            id="report-period"
             value={period}
             onChange={(event) => setPeriod(event.target.value as Period)}
-            className="rounded-md border border-[#e2e5dd] bg-white px-3 py-2.5 text-xs text-[#526057] outline-none focus:border-[#82977f]"
+            className="min-h-10 rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-xs font-medium text-[var(--text-primary)] outline-none transition focus:border-[var(--brand)]"
           >
             <option value="7 days">Last 7 days</option>
             <option value="30 days">Last 30 days</option>
@@ -201,94 +321,115 @@ export default function ReportsPage() {
           <button
             type="button"
             onClick={exportReport}
-            className="flex items-center gap-2 rounded-md bg-[#243b32] px-3 py-2.5 text-xs font-medium text-white transition hover:bg-[#355345]"
+            className="inline-flex min-h-10 items-center justify-center gap-2 rounded-lg bg-[var(--brand)] px-4 py-2 text-xs font-medium text-white transition hover:bg-[var(--brand-hover)] active:scale-[0.98]"
           >
-            <Download size={14} />
-            Export CSV
+            <Download size={15} />
+            Export report
           </button>
         </div>
+      </header>
+
+      {/* Reporting period */}
+      <div className="flex flex-wrap items-center justify-between gap-2 border-y border-[var(--border)] py-3">
+        <div className="flex items-center gap-2">
+          <span className="h-2 w-2 rounded-full bg-[var(--accent)]" />
+          <span className="text-xs font-medium text-[var(--text-primary)]">
+            Reporting period: {period}
+          </span>
+        </div>
+        <span className="text-[10px] text-[var(--text-muted)]">
+          Illustrative sample data
+        </span>
       </div>
 
       {/* Metrics */}
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
-        <MetricCard
-          label="Tickets received"
-          value={totalReceived.toLocaleString()}
-          change="12.8%"
-          positive={true}
-          note="vs previous period"
-          icon={Ticket}
-        />
-        <MetricCard
-          label="Tickets resolved"
-          value={totalResolved.toLocaleString()}
-          change="8.4%"
-          positive={true}
-          note="vs previous period"
-          icon={Target}
-        />
-        <MetricCard
-          label="Resolution rate"
-          value={`${resolutionRate}%`}
-          change="3.2%"
-          positive={true}
-          note="vs previous period"
-          icon={BarChart3}
-        />
-        <MetricCard
-          label="Avg. first response"
-          value="18 min"
-          change="6.5%"
-          positive={true}
-          note="faster than before"
-          icon={Clock3}
-        />
-      </div>
+      <section>
+        <div className="mb-4 flex items-center justify-between">
+          <ChartHeading
+            eyebrow="At a glance"
+            title="Support performance"
+            description="Key indicators for the selected period."
+          />
+        </div>
 
-      {/* Ticket trends */}
-      <section className="rounded-lg border border-[#e5e8e1] bg-white p-5">
-        <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-start">
-          <div>
-            <h2 className="text-sm font-semibold text-[#354238]">
-              Ticket volume
-            </h2>
-            <p className="mt-1 text-xs text-[#89928b]">
-              Received and resolved tickets over time
-            </p>
-          </div>
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
+          <MetricCard
+            label="Tickets received"
+            value={totalReceived.toLocaleString()}
+            change="12.8%"
+            positive={true}
+            note="vs previous period"
+            icon={Ticket}
+            featured={true}
+          />
+          <MetricCard
+            label="Tickets resolved"
+            value={totalResolved.toLocaleString()}
+            change="8.4%"
+            positive={true}
+            note="vs previous period"
+            icon={Target}
+          />
+          <MetricCard
+            label="Resolution rate"
+            value={`${resolutionRate}%`}
+            change="3.2%"
+            positive={true}
+            note="vs previous period"
+            icon={BarChart3}
+          />
+          <MetricCard
+            label="Avg. first response"
+            value="18 min"
+            change="6.5%"
+            positive={true}
+            note="faster than before"
+            icon={Clock3}
+          />
+        </div>
+      </section>
 
-          <div className="flex items-center gap-4 text-[10px] text-[#78837a]">
-            <span className="flex items-center gap-1.5">
-              <span className="h-2 w-2 rounded-full bg-[#82977f]" />
+      {/* Ticket volume */}
+      <section className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-5 sm:p-6">
+        <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-start">
+          <ChartHeading
+            eyebrow="Activity"
+            title="Ticket volume"
+            description="Compare incoming requests with resolved tickets."
+          />
+
+          <div className="flex flex-wrap items-center gap-4">
+            <span className="flex items-center gap-2 text-[10px] text-[var(--text-secondary)]">
+              <span className="h-2.5 w-2.5 rounded-full bg-[#82977f]" />
               Received
             </span>
-            <span className="flex items-center gap-1.5">
-              <span className="h-2 w-2 rounded-full bg-[#c5a66b]" />
+            <span className="flex items-center gap-2 text-[10px] text-[var(--text-secondary)]">
+              <span className="h-2.5 w-2.5 rounded-full bg-[#c17b58]" />
               Resolved
             </span>
           </div>
         </div>
 
-        <div className="mt-6 h-[280px] w-full">
+        <div className="mt-7 h-[280px] w-full">
           <ResponsiveContainer width="100%" height="100%">
             <LineChart
               data={currentTrend}
               margin={{ top: 8, right: 8, left: -18, bottom: 0 }}
             >
               <CartesianGrid
-                stroke="#edf0ea"
-                strokeDasharray="3 3"
+                stroke="var(--border)"
+                strokeDasharray="3 5"
                 vertical={false}
               />
               <XAxis
                 dataKey="label"
-                tick={{ fontSize: 11, fill: "#929b93" }}
+                tick={axisStyle}
                 axisLine={false}
                 tickLine={false}
                 dy={10}
               />
               <YAxis
-                tick={{ fontSize: 10, fill: "#929b93" }}
+                tick={axisStyle}
                 axisLine={false}
                 tickLine={false}
               />
@@ -299,37 +440,46 @@ export default function ReportsPage() {
                 name="Received"
                 stroke="#82977f"
                 strokeWidth={2.5}
-                dot={{ r: 3, fill: "#82977f" }}
-                activeDot={{ r: 5 }}
+                dot={{ r: 3, fill: "#82977f", strokeWidth: 0 }}
+                activeDot={{ r: 6, strokeWidth: 0 }}
+                animationDuration={700}
               />
               <Line
                 type="monotone"
                 dataKey="resolved"
                 name="Resolved"
-                stroke="#c5a66b"
+                stroke="#c17b58"
                 strokeWidth={2.5}
-                dot={{ r: 3, fill: "#c5a66b" }}
-                activeDot={{ r: 5 }}
+                dot={{ r: 3, fill: "#c17b58", strokeWidth: 0 }}
+                activeDot={{ r: 6, strokeWidth: 0 }}
+                animationDuration={700}
               />
             </LineChart>
           </ResponsiveContainer>
         </div>
+
+        <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-[var(--border)] pt-4">
+          <p className="text-xs text-[var(--text-secondary)]">
+            {totalReceived.toLocaleString()} tickets received
+          </p>
+          <p className="text-xs font-medium text-[var(--brand)]">
+            {totalResolved.toLocaleString()} resolved
+          </p>
+        </div>
       </section>
 
-      {/* Breakdown charts */}
+      {/* Distribution charts */}
       <div className="grid grid-cols-1 gap-5 xl:grid-cols-2">
-        <section className="rounded-lg border border-[#e5e8e1] bg-white p-5">
-          <div>
-            <h2 className="text-sm font-semibold text-[#354238]">
-              Ticket status breakdown
-            </h2>
-            <p className="mt-1 text-xs text-[#89928b]">
-              Distribution across current ticket statuses
-            </p>
-          </div>
+        {/* Status breakdown */}
+        <section className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-5 sm:p-6">
+          <ChartHeading
+            eyebrow="Distribution"
+            title="Ticket status breakdown"
+            description="Share of tickets across different statuses."
+          />
 
-          <div className="mt-4 grid grid-cols-1 items-center gap-3 sm:grid-cols-2">
-            <div className="h-[220px] min-w-0">
+          <div className="mt-5 grid grid-cols-1 items-center gap-3 sm:grid-cols-[1fr_1fr]">
+            <div className="relative h-[220px] min-w-0">
               <ResponsiveContainer width="100%" height="100%">
                 <PieChart>
                   <Pie
@@ -338,37 +488,51 @@ export default function ReportsPage() {
                     nameKey="name"
                     cx="50%"
                     cy="50%"
-                    innerRadius={58}
+                    innerRadius={62}
                     outerRadius={88}
-                    paddingAngle={3}
+                    paddingAngle={4}
+                    stroke="none"
+                    animationDuration={700}
                   >
                     {statusData.map((entry) => (
                       <Cell key={entry.name} fill={entry.color} />
                     ))}
                   </Pie>
-                  <Tooltip contentStyle={tooltipStyle} />
+                  <Tooltip
+                    contentStyle={tooltipStyle}
+                    formatter={(value) => [`${value}%`, "Share"]}
+                  />
                 </PieChart>
               </ResponsiveContainer>
+
+              <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
+                <span className="text-2xl font-semibold text-[var(--text-primary)]">
+                  100%
+                </span>
+                <span className="text-[10px] text-[var(--text-muted)]">
+                  Distribution
+                </span>
+              </div>
             </div>
 
-            <div className="space-y-4">
+            <div className="space-y-5">
               {statusData.map((item) => (
                 <div key={item.name}>
                   <div className="flex items-center justify-between gap-2">
-                    <span className="flex items-center gap-2 text-xs text-[#647168]">
+                    <span className="flex items-center gap-2 text-xs text-[var(--text-secondary)]">
                       <span
                         className="h-2.5 w-2.5 rounded-sm"
                         style={{ backgroundColor: item.color }}
                       />
                       {item.name}
                     </span>
-                    <span className="text-xs font-semibold tabular-nums text-[#354238]">
+                    <span className="text-xs font-semibold tabular-nums text-[var(--text-primary)]">
                       {item.value}%
                     </span>
                   </div>
-                  <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-[#eef1eb]">
+                  <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-[var(--surface-muted)]">
                     <div
-                      className="h-full rounded-full"
+                      className="h-full rounded-full transition-all duration-700"
                       style={{
                         width: `${item.value}%`,
                         backgroundColor: item.color,
@@ -381,31 +545,29 @@ export default function ReportsPage() {
           </div>
         </section>
 
-        <section className="rounded-lg border border-[#e5e8e1] bg-white p-5">
-          <div>
-            <h2 className="text-sm font-semibold text-[#354238]">
-              Tickets by priority
-            </h2>
-            <p className="mt-1 text-xs text-[#89928b]">
-              Current distribution of ticket urgency
-            </p>
-          </div>
+        {/* Priority breakdown */}
+        <section className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-5 sm:p-6">
+          <ChartHeading
+            eyebrow="Workload"
+            title="Tickets by priority"
+            description="Understand the distribution of ticket urgency."
+          />
 
-          <div className="mt-6 h-[240px] w-full">
+          <div className="mt-5 h-[250px] w-full">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart
                 data={priorityData}
                 layout="vertical"
-                margin={{ top: 0, right: 12, left: 0, bottom: 0 }}
+                margin={{ top: 0, right: 16, left: 0, bottom: 0 }}
               >
                 <CartesianGrid
-                  stroke="#edf0ea"
-                  strokeDasharray="3 3"
+                  stroke="var(--border)"
+                  strokeDasharray="3 5"
                   horizontal={false}
                 />
                 <XAxis
                   type="number"
-                  tick={{ fontSize: 10, fill: "#929b93" }}
+                  tick={axisStyle}
                   axisLine={false}
                   tickLine={false}
                 />
@@ -413,7 +575,7 @@ export default function ReportsPage() {
                   type="category"
                   dataKey="name"
                   width={65}
-                  tick={{ fontSize: 11, fill: "#78837a" }}
+                  tick={axisStyle}
                   axisLine={false}
                   tickLine={false}
                 />
@@ -421,51 +583,63 @@ export default function ReportsPage() {
                 <Bar
                   dataKey="value"
                   name="Tickets"
-                  fill="#82977f"
-                  radius={[0, 4, 4, 0]}
-                  barSize={19}
-                />
+                  radius={[0, 5, 5, 0]}
+                  barSize={20}
+                  animationDuration={700}
+                >
+                  {priorityData.map((item) => (
+                    <Cell key={item.name} fill={item.color} />
+                  ))}
+                </Bar>
               </BarChart>
             </ResponsiveContainer>
+          </div>
+
+          <div className="mt-2 flex items-center justify-between border-t border-[var(--border)] pt-3">
+            <span className="text-xs text-[var(--text-secondary)]">
+              Total priority records
+            </span>
+            <span className="text-xs font-semibold text-[var(--text-primary)]">
+              {priorityData.reduce((sum, item) => sum + item.value, 0)}
+            </span>
           </div>
         </section>
       </div>
 
       {/* Agent performance */}
-      <section className="overflow-hidden rounded-lg border border-[#e5e8e1] bg-white">
-        <div className="flex flex-col justify-between gap-2 border-b border-[#edf0ea] p-5 sm:flex-row sm:items-center">
-          <div>
-            <h2 className="text-sm font-semibold text-[#354238]">
-              Agent performance
-            </h2>
-            <p className="mt-1 text-xs text-[#89928b]">
-              Assigned versus resolved tickets by team member
-            </p>
-          </div>
-          <span className="text-[10px] text-[#929b93]">
+      <section className="overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--surface)]">
+        <div className="flex flex-col justify-between gap-3 border-b border-[var(--border)] p-5 sm:flex-row sm:items-center sm:px-6">
+          <ChartHeading
+            eyebrow="Team insights"
+            title="Agent performance"
+            description="Assigned versus resolved tickets by team member."
+          />
+          <span className="w-fit rounded-md bg-[var(--surface-muted)] px-2.5 py-1.5 text-[10px] text-[var(--text-secondary)]">
             Sample performance data
           </span>
         </div>
 
-        <div className="h-[290px] w-full p-4">
+        <div className="h-[310px] w-full p-4 sm:p-5">
           <ResponsiveContainer width="100%" height="100%">
             <BarChart
               data={agentData}
               margin={{ top: 8, right: 8, left: -18, bottom: 0 }}
+              barGap={7}
             >
               <CartesianGrid
-                stroke="#edf0ea"
-                strokeDasharray="3 3"
+                stroke="var(--border)"
+                strokeDasharray="3 5"
                 vertical={false}
               />
               <XAxis
                 dataKey="name"
-                tick={{ fontSize: 11, fill: "#929b93" }}
+                tick={axisStyle}
                 axisLine={false}
                 tickLine={false}
+                dy={8}
               />
               <YAxis
-                tick={{ fontSize: 10, fill: "#929b93" }}
+                tick={axisStyle}
                 axisLine={false}
                 tickLine={false}
               />
@@ -473,42 +647,80 @@ export default function ReportsPage() {
               <Legend
                 wrapperStyle={{
                   fontSize: "11px",
-                  color: "#78837a",
-                  paddingTop: "12px",
+                  color: "var(--text-secondary)",
+                  paddingTop: "16px",
                 }}
               />
               <Bar
                 dataKey="assigned"
                 name="Assigned"
                 fill="#c5a66b"
-                radius={[4, 4, 0, 0]}
-                barSize={18}
+                radius={[5, 5, 0, 0]}
+                barSize={20}
+                animationDuration={700}
               />
               <Bar
                 dataKey="resolved"
                 name="Resolved"
                 fill="#82977f"
-                radius={[4, 4, 0, 0]}
-                barSize={18}
+                radius={[5, 5, 0, 0]}
+                barSize={20}
+                animationDuration={700}
               />
             </BarChart>
           </ResponsiveContainer>
         </div>
+
+        <div className="grid grid-cols-1 divide-y divide-[var(--border)] border-t border-[var(--border)] sm:grid-cols-3 sm:divide-x sm:divide-y-0">
+          <div className="p-4 sm:px-6">
+            <p className="text-[10px] text-[var(--text-muted)]">
+              Team members
+            </p>
+            <p className="mt-1 text-lg font-semibold text-[var(--text-primary)]">
+              {agentData.length}
+            </p>
+          </div>
+          <div className="p-4 sm:px-6">
+            <p className="text-[10px] text-[var(--text-muted)]">
+              Assigned tickets
+            </p>
+            <p className="mt-1 text-lg font-semibold text-[var(--text-primary)]">
+              {agentData.reduce((sum, agent) => sum + agent.assigned, 0)}
+            </p>
+          </div>
+          <div className="p-4 sm:px-6">
+            <p className="text-[10px] text-[var(--text-muted)]">
+              Resolved by team
+            </p>
+            <p className="mt-1 text-lg font-semibold text-[var(--text-primary)]">
+              {agentData.reduce((sum, agent) => sum + agent.resolved, 0)}
+            </p>
+          </div>
+        </div>
       </section>
 
-      {/* Report note */}
-      <div className="flex items-start gap-3 rounded-lg border border-[#e5e8e1] bg-[#fafbf8] p-4">
-        <MessageSquare size={16} className="mt-0.5 shrink-0 text-[#82917f]" />
+      {/* Insight note */}
+      <section className="flex items-start gap-3 rounded-xl border border-[var(--border)] bg-[var(--surface-muted)] p-4 sm:p-5">
+        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[var(--surface)] text-[var(--brand)]">
+          <TrendingUp size={17} />
+        </div>
         <div>
-          <p className="text-xs font-medium text-[#526057]">
+          <p className="text-xs font-semibold text-[var(--text-primary)]">
             About these reports
           </p>
-          <p className="mt-1 text-xs leading-5 text-[#89928b]">
-            This prototype uses sample analytics data. Metrics and charts
-            demonstrate the reporting experience and are not yet connected
-            to live ticket records.
+          <p className="mt-1 text-xs leading-5 text-[var(--text-secondary)]">
+            PulseDesk currently uses illustrative sample data. Ticket trends
+            and summary metrics respond to the selected period, while status,
+            priority and agent breakdowns are demonstration datasets. Live
+            reporting will require connecting these charts to ticket records
+            and backend analytics.
           </p>
         </div>
+      </section>
+
+      <div className="flex items-center gap-2 text-[10px] text-[var(--text-muted)]">
+        <MessageSquare size={13} />
+        <span>PulseDesk Analytics · Demonstration workspace</span>
       </div>
     </div>
   );

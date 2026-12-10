@@ -1,6 +1,16 @@
 
 import { useState } from 'react'
-import { ArrowRight } from 'lucide-react'
+import {
+  Activity,
+  ArrowRight,
+  ArrowUpRight,
+  AlertTriangle,
+  CheckCircle2,
+  Clock3,
+  MessageSquare,
+  Users,
+} from 'lucide-react'
+import type { LucideIcon } from 'lucide-react'
 import {
   Area,
   AreaChart,
@@ -135,49 +145,105 @@ function getFormattedDate() {
   }).format(new Date())
 }
 
+
 function Metric({
   label,
   value,
   change,
   description,
+  icon: Icon,
   variant = 'default',
 }: {
   label: string
   value: string
   change?: string
   description: string
-  variant?: 'default' | 'danger'
+  icon: LucideIcon
+  variant?: 'default' | 'featured' | 'danger'
 }) {
-  return (
-    <div className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-5 transition-colors">
-      <p className="text-[13px] font-medium text-[var(--text-secondary)]">
-        {label}
-      </p>
+  const featured = variant === 'featured'
+  const danger = variant === 'danger'
 
-      <div className="mt-3 flex flex-wrap items-baseline gap-2">
+  return (
+    <article
+      className={`group relative overflow-hidden rounded-[16px] border p-5 transition-all duration-300 hover:-translate-y-1 ${
+        featured
+          ? 'border-[#243f36] bg-[#243f36] text-white shadow-[var(--shadow-md)]'
+          : 'border-[var(--border)] bg-[var(--surface)] shadow-[var(--shadow-sm)] hover:border-[var(--border-strong)] hover:shadow-[var(--shadow-md)]'
+      }`}
+    >
+      {featured && (
+        <div className="pointer-events-none absolute -right-8 -top-10 h-36 w-36 rounded-full border border-white/10" />
+      )}
+
+      <div className="relative flex items-center justify-between gap-3">
+        <p
+          className={`text-[12px] font-medium ${
+            featured
+              ? 'text-white/75'
+              : 'text-[var(--text-secondary)]'
+          }`}
+        >
+          {label}
+        </p>
+
+        <div
+          className={`flex h-9 w-9 items-center justify-center rounded-xl ${
+            featured
+              ? 'bg-white/10 text-white'
+              : danger
+                ? 'bg-[var(--danger-soft)] text-[var(--danger)]'
+                : 'bg-[var(--surface-muted)] text-[var(--text-secondary)]'
+          }`}
+        >
+          <Icon size={17} strokeWidth={1.8} />
+        </div>
+      </div>
+
+      <div className="relative mt-5 flex items-end justify-between gap-2">
         <h2
-          className={`text-[28px] font-semibold tracking-[-1px] ${
-            variant === 'danger'
-              ? 'text-[var(--danger)]'
-              : 'text-[var(--text-primary)]'
+          className={`text-[34px] font-semibold leading-none tracking-[-1.8px] ${
+            featured
+              ? 'text-white'
+              : danger
+                ? 'text-[var(--danger)]'
+                : 'text-[var(--text-primary)]'
           }`}
         >
           {value}
         </h2>
 
         {change && (
-          <span className="text-xs font-medium text-[var(--success)]">
+          <span
+            className={`mb-0.5 inline-flex items-center gap-1 text-[11px] font-semibold ${
+              featured
+                ? 'text-white'
+                : 'text-[var(--success)]'
+            }`}
+          >
+            <ArrowUpRight size={13} />
             {change}
           </span>
         )}
       </div>
 
-      <p className="mt-1.5 text-xs text-[var(--text-muted)]">
+      <p
+        className={`relative mt-3 text-[11px] ${
+          featured
+            ? 'text-white/70'
+            : 'text-[var(--text-muted)]'
+        }`}
+      >
         {description}
       </p>
-    </div>
+
+      {featured && (
+        <div className="pointer-events-none absolute -bottom-8 -right-5 h-24 w-24 rounded-full bg-white/[0.04] blur-xl" />
+      )}
+    </article>
   )
 }
+
 
 export default function DashboardPage() {
   const [range, setRange] = useState<keyof typeof ticketData>('7')
@@ -186,37 +252,46 @@ export default function DashboardPage() {
     <div className="mx-auto w-full max-w-[1500px] space-y-7 pb-8">
 
       {/* Page introduction */}
-      <section className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+      <section className="flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
         <div>
-          <p className="mb-2 text-xs font-medium text-[var(--text-muted)]">
-            {getFormattedDate()}
-          </p>
+          <div className="mb-3 flex items-center gap-2">
+            <span className="h-[1px] w-6 bg-[var(--accent)]" />
+            <p className="pd-eyebrow">Workspace overview</p>
+          </div>
 
-          <h1 className="text-[25px] font-semibold tracking-[-0.8px] text-[var(--text-primary)]">
+          <h1 className="pd-page-title">
             {getGreeting()}, Jordan
           </h1>
 
-          <p className="mt-1.5 text-sm text-[var(--text-secondary)]">
-            Here's an overview of your support operations.
+          <p className="mt-2 text-[13px] text-[var(--text-secondary)]">
+            Here's what's happening across your support team.
           </p>
         </div>
 
-        <Link
-          to="/inbox"
-          className="inline-flex w-fit items-center gap-2 rounded-lg bg-[var(--brand)] px-4 py-2.5 text-sm font-medium text-white transition hover:opacity-90"
-        >
-          Open inbox
-          <ArrowRight size={15} />
-        </Link>
+        <div className="flex flex-wrap items-center gap-3">
+          <p className="text-[11px] text-[var(--text-muted)]">
+            {getFormattedDate()}
+          </p>
+
+          <Link
+            to="/inbox"
+            className="pd-button pd-button-primary inline-flex items-center gap-2 rounded-lg px-4 py-2.5 text-[12px] font-semibold"
+          >
+            Open inbox
+            <ArrowRight size={14} />
+          </Link>
+        </div>
       </section>
 
       {/* Key metrics */}
-      <section className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
+      <section className="pd-stagger grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
         <Metric
           label="Open conversations"
           value="128"
           change="+12.8%"
           description="Compared to last week"
+          icon={MessageSquare}
+          variant="featured"
         />
 
         <Metric
@@ -224,63 +299,70 @@ export default function DashboardPage() {
           value="86"
           change="+8.4%"
           description="Compared to last week"
+          icon={CheckCircle2}
         />
 
         <Metric
           label="Avg. first response"
           value="4m 32s"
           description="12.5% faster this week"
+          icon={Clock3}
         />
 
         <Metric
           label="SLA at risk"
           value="7"
           description="Across open conversations"
+          icon={AlertTriangle}
           variant="danger"
         />
       </section>
 
       {/* Operational overview */}
-      <section className="grid min-w-0 grid-cols-1 gap-5 xl:grid-cols-[minmax(0,1.7fr)_minmax(270px,0.8fr)]">
+      <section className="grid min-w-0 grid-cols-1 gap-5 xl:grid-cols-[minmax(0,1.7fr)_minmax(280px,0.8fr)]">
 
         {/* Priority queue */}
-        <div className="min-w-0 rounded-xl border border-[var(--border)] bg-[var(--surface)] p-5 sm:p-6">
-          <div className="mb-5 flex items-center justify-between gap-3">
+        <div className="pd-card min-w-0 overflow-hidden">
+          <div className="flex items-center justify-between gap-3 px-5 py-5 sm:px-6">
             <div>
-              <h2 className="text-base font-semibold text-[var(--text-primary)]">
-                Priority queue
-              </h2>
-              <p className="mt-1 text-xs text-[var(--text-secondary)]">
+              <div className="flex items-center gap-2">
+                <span className="h-2 w-2 rounded-full bg-[var(--accent)]" />
+                <h2 className="pd-section-title">
+                  Priority queue
+                </h2>
+              </div>
+
+              <p className="mt-1.5 text-[11px] text-[var(--text-secondary)]">
                 Conversations that need your team's attention
               </p>
             </div>
 
             <Link
               to="/tickets"
-              className="inline-flex shrink-0 items-center gap-1 text-xs font-medium text-[var(--brand)] hover:opacity-70"
+              className="group inline-flex shrink-0 items-center gap-1.5 text-[11px] font-semibold text-[var(--brand)] transition-all hover:gap-2.5"
             >
               View all
               <ArrowRight size={13} />
             </Link>
           </div>
 
-          <div className="w-full">
-            <table className="w-full table-fixed border-collapse text-left">
+          <div className="overflow-x-auto">
+            <table className="w-full min-w-[540px] border-collapse text-left">
               <thead>
-                <tr className="border-b border-[var(--border)] text-[10px] font-semibold uppercase tracking-[0.7px] text-[var(--text-muted)]">
-                  <th className="w-[52%] pb-3 pr-2 font-medium sm:w-[43%]">
+                <tr className="border-y border-[var(--border)] bg-[var(--surface-muted)]/60 text-[9px] font-semibold uppercase tracking-[1px] text-[var(--text-muted)]">
+                  <th className="w-[43%] px-5 py-3 font-semibold sm:px-6">
                     Conversation
                   </th>
-                  <th className="w-[23%] px-1 pb-3 font-medium sm:w-[17%]">
+                  <th className="px-3 py-3 font-semibold">
                     Priority
                   </th>
-                  <th className="hidden w-[18%] px-2 pb-3 font-medium sm:table-cell">
+                  <th className="px-3 py-3 font-semibold">
                     Status
                   </th>
-                  <th className="hidden w-[22%] px-2 pb-3 font-medium lg:table-cell">
+                  <th className="hidden px-3 py-3 font-semibold lg:table-cell">
                     Assignee
                   </th>
-                  <th className="hidden w-[18%] pb-3 pl-2 text-right font-medium xl:table-cell">
+                  <th className="hidden px-5 py-3 text-right font-semibold xl:table-cell">
                     Updated
                   </th>
                 </tr>
@@ -290,47 +372,53 @@ export default function DashboardPage() {
                 {conversations.map((conversation) => (
                   <tr
                     key={conversation.id}
-                    className="border-b border-[var(--border)] last:border-0 transition-colors hover:bg-[var(--surface-muted)]"
+                    className="pd-table-row border-b border-[var(--border)] last:border-0"
                   >
-                    <td className="py-4 pr-2">
-                      <div className="flex min-w-0 items-center gap-2.5 sm:gap-3">
-                        <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[var(--surface-muted)] text-[10px] font-semibold text-[var(--text-secondary)]">
+                    <td className="px-5 py-4 sm:px-6">
+                      <div className="flex min-w-0 items-center gap-3">
+                        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[var(--border)] bg-[var(--surface-muted)] text-[10px] font-semibold text-[var(--text-secondary)]">
                           {conversation.initials}
                         </div>
 
                         <div className="min-w-0">
-                          <p className="truncate text-xs font-medium text-[var(--text-primary)] sm:text-[13px]">
+                          <Link
+                            to="/inbox"
+                            className="block truncate text-[11px] font-semibold text-[var(--text-primary)] transition hover:text-[var(--brand)] sm:text-[12px]"
+                          >
                             {conversation.subject}
-                          </p>
+                          </Link>
+
                           <p className="mt-1 truncate text-[10px] text-[var(--text-muted)]">
-                            {conversation.id} · {conversation.customer}
+                            {conversation.id} · {conversation.customer} · {conversation.channel}
                           </p>
                         </div>
                       </div>
                     </td>
 
-                    <td className="px-1 py-4">
+                    <td className="px-3 py-4">
                       <span
-                        className={`inline-flex rounded-md px-2 py-1 text-[10px] font-medium ${priorityStyles[conversation.priority]}`}
+                        className={`inline-flex rounded-md px-2 py-1 text-[9px] font-semibold ${priorityStyles[conversation.priority]}`}
                       >
                         {conversation.priority}
                       </span>
                     </td>
 
-                    <td className="hidden px-2 py-4 sm:table-cell">
-                      <span className={`text-xs font-medium ${statusStyles[conversation.status]}`}>
+                    <td className="px-3 py-4">
+                      <span
+                        className={`whitespace-nowrap text-[10px] font-medium ${statusStyles[conversation.status]}`}
+                      >
                         {conversation.status}
                       </span>
                     </td>
 
-                    <td className="hidden px-2 py-4 lg:table-cell">
-                      <span className="block truncate text-xs text-[var(--text-secondary)]">
+                    <td className="hidden px-3 py-4 lg:table-cell">
+                      <span className="block truncate text-[10px] text-[var(--text-secondary)]">
                         {conversation.agent}
                       </span>
                     </td>
 
-                    <td className="hidden py-4 pl-2 text-right xl:table-cell">
-                      <span className="whitespace-nowrap text-[11px] text-[var(--text-muted)]">
+                    <td className="hidden px-5 py-4 text-right xl:table-cell">
+                      <span className="whitespace-nowrap text-[10px] text-[var(--text-muted)]">
                         {conversation.updated}
                       </span>
                     </td>
@@ -338,62 +426,86 @@ export default function DashboardPage() {
                 ))}
               </tbody>
             </table>
+          </div>
 
-            <div className="mt-3 flex justify-between text-[10px] text-[var(--text-muted)] sm:hidden">
-              <span>Showing 4 priority conversations</span>
-              <Link to="/tickets" className="font-medium text-[var(--brand)]">
-                View tickets
-              </Link>
-            </div>
+          <div className="flex items-center justify-between gap-3 px-5 py-3 sm:px-6">
+            <p className="text-[10px] text-[var(--text-muted)]">
+              Showing 4 priority conversations
+            </p>
+
+            <Link
+              to="/tickets"
+              className="text-[10px] font-semibold text-[var(--brand)] hover:underline"
+            >
+              All tickets
+            </Link>
           </div>
         </div>
 
         {/* Team workload */}
-        <aside className="min-w-0 rounded-xl border border-[var(--border)] bg-[var(--surface)] p-5 sm:p-6">
-          <div className="mb-5">
-            <h2 className="text-base font-semibold text-[var(--text-primary)]">
-              Team workload
-            </h2>
-            <p className="mt-1 text-xs text-[var(--text-secondary)]">
-              Active conversations by agent
-            </p>
+        <aside className="pd-card min-w-0 p-5 sm:p-6">
+          <div className="flex items-start justify-between gap-3">
+            <div>
+              <div className="flex items-center gap-2">
+                <Users size={16} className="text-[var(--accent)]" />
+                <h2 className="pd-section-title">
+                  Team workload
+                </h2>
+              </div>
+
+              <p className="mt-1.5 text-[11px] text-[var(--text-secondary)]">
+                Active conversations by agent
+              </p>
+            </div>
+
+            <span className="rounded-lg bg-[var(--surface-muted)] px-2 py-1 text-[9px] font-semibold text-[var(--text-secondary)]">
+              3 agents
+            </span>
           </div>
 
-          <div className="divide-y divide-[var(--border)]">
+          <div className="mt-5 divide-y divide-[var(--border)]">
             {agents.map((agent) => {
               const percentage = (agent.active / agent.capacity) * 100
+              const isBusy = percentage >= 75
 
               return (
                 <div key={agent.name} className="py-4 first:pt-1 last:pb-1">
                   <div className="flex items-center justify-between gap-3">
                     <div className="flex min-w-0 items-center gap-3">
-                      <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[var(--surface-muted)] text-[10px] font-semibold text-[var(--text-secondary)]">
+                      <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[var(--border)] bg-[var(--surface-muted)] text-[10px] font-semibold text-[var(--text-secondary)]">
                         {agent.initials}
                       </div>
 
                       <div className="min-w-0">
-                        <p className="truncate text-[13px] font-medium text-[var(--text-primary)]">
+                        <p className="truncate text-[12px] font-semibold text-[var(--text-primary)]">
                           {agent.name}
                         </p>
-                        <p className="mt-1 text-[11px] text-[var(--text-muted)]">
+                        <p className="mt-1 truncate text-[10px] text-[var(--text-muted)]">
                           {agent.role}
                         </p>
                       </div>
                     </div>
 
                     <div className="shrink-0 text-right">
-                      <p className="text-sm font-semibold text-[var(--text-primary)]">
-                        {agent.active}/{agent.capacity}
+                      <p className="text-[13px] font-semibold tabular-nums text-[var(--text-primary)]">
+                        {agent.active}
+                        <span className="ml-0.5 text-[10px] font-normal text-[var(--text-muted)]">
+                          / {agent.capacity}
+                        </span>
                       </p>
-                      <p className="text-[10px] text-[var(--text-muted)]">
-                        Active
+                      <p className="mt-0.5 text-[9px] text-[var(--text-muted)]">
+                        {Math.round(percentage)}% capacity
                       </p>
                     </div>
                   </div>
 
-                  <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-[var(--surface-muted)]">
+                  <div className="mt-3 h-[5px] overflow-hidden rounded-full bg-[var(--surface-muted)]">
                     <div
-                      className="h-full rounded-full bg-[var(--accent)]"
+                      className={`pd-progress-fill h-full rounded-full ${
+                        isBusy
+                          ? 'bg-[var(--accent)]'
+                          : 'bg-[var(--brand)]'
+                      }`}
                       style={{ width: `${percentage}%` }}
                     />
                   </div>
@@ -404,7 +516,7 @@ export default function DashboardPage() {
 
           <Link
             to="/team"
-            className="mt-5 inline-flex items-center gap-1 text-xs font-medium text-[var(--brand)] hover:opacity-70"
+            className="group mt-5 inline-flex items-center gap-1.5 text-[11px] font-semibold text-[var(--brand)] transition-all hover:gap-2.5"
           >
             View team
             <ArrowRight size={13} />
@@ -413,13 +525,17 @@ export default function DashboardPage() {
       </section>
 
       {/* Conversation activity */}
-      <section className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-5 sm:p-6">
-        <div className="mb-6 flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+      <section className="pd-card overflow-hidden">
+        <div className="flex flex-col justify-between gap-4 px-5 py-5 sm:flex-row sm:items-center sm:px-6">
           <div>
-            <h2 className="text-base font-semibold text-[var(--text-primary)]">
-              Conversation volume
-            </h2>
-            <p className="mt-1 text-xs text-[var(--text-secondary)]">
+            <div className="flex items-center gap-2">
+              <Activity size={16} className="text-[var(--accent)]" />
+              <h2 className="pd-section-title">
+                Conversation volume
+              </h2>
+            </div>
+
+            <p className="mt-1.5 text-[11px] text-[var(--text-secondary)]">
               Incoming conversations over time
             </p>
           </div>
@@ -429,7 +545,7 @@ export default function DashboardPage() {
             onChange={(event) =>
               setRange(event.target.value as keyof typeof ticketData)
             }
-            className="w-fit rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-xs text-[var(--text-primary)] outline-none transition focus:border-[var(--accent)]"
+            className="w-fit rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-[11px] font-medium text-[var(--text-primary)] outline-none transition focus:border-[var(--accent)]"
           >
             <option value="7">Last 7 days</option>
             <option value="30">Last 30 days</option>
@@ -437,80 +553,106 @@ export default function DashboardPage() {
           </select>
         </div>
 
-        <div className="h-[250px] w-full">
-          <ResponsiveContainer width="100%" height="100%">
-            <AreaChart
-              data={ticketData[range]}
-              margin={{ top: 8, right: 8, left: -20, bottom: 0 }}
-            >
-              <defs>
-                <linearGradient
-                  id="conversationGradient"
-                  x1="0"
-                  y1="0"
-                  x2="0"
-                  y2="1"
-                >
-                  <stop
-                    offset="0%"
-                    stopColor="var(--accent)"
-                    stopOpacity={0.25}
-                  />
-                  <stop
-                    offset="95%"
-                    stopColor="var(--accent)"
-                    stopOpacity={0}
-                  />
-                </linearGradient>
-              </defs>
+        <div className="border-t border-[var(--border)] px-3 pb-5 pt-4 sm:px-5">
+          <div className="h-[250px] w-full">
+            <ResponsiveContainer width="100%" height="100%">
+              <AreaChart
+                data={ticketData[range]}
+                margin={{ top: 8, right: 10, left: -20, bottom: 0 }}
+              >
+                <defs>
+                  <linearGradient
+                    id="pdConversationGradient"
+                    x1="0"
+                    y1="0"
+                    x2="0"
+                    y2="1"
+                  >
+                    <stop
+                      offset="0%"
+                      stopColor="var(--accent)"
+                      stopOpacity={0.28}
+                    />
+                    <stop
+                      offset="95%"
+                      stopColor="var(--accent)"
+                      stopOpacity={0.015}
+                    />
+                  </linearGradient>
+                </defs>
 
-              <CartesianGrid
-                stroke="var(--border)"
-                strokeDasharray="3 3"
-                vertical={false}
-              />
+                <CartesianGrid
+                  stroke="var(--border)"
+                  strokeDasharray="3 5"
+                  vertical={false}
+                />
 
-              <XAxis
-                dataKey="day"
-                axisLine={false}
-                tickLine={false}
-                tick={{ fill: 'var(--text-muted)', fontSize: 11 }}
-                dy={10}
-              />
+                <XAxis
+                  dataKey="day"
+                  axisLine={false}
+                  tickLine={false}
+                  tick={{ fill: 'var(--text-muted)', fontSize: 10 }}
+                  dy={10}
+                />
 
-              <YAxis
-                axisLine={false}
-                tickLine={false}
-                tick={{ fill: 'var(--text-muted)', fontSize: 11 }}
-              />
+                <YAxis
+                  axisLine={false}
+                  tickLine={false}
+                  tick={{ fill: 'var(--text-muted)', fontSize: 10 }}
+                />
 
-              <Tooltip
-                contentStyle={{
-                  backgroundColor: 'var(--surface)',
-                  border: '1px solid var(--border)',
-                  borderRadius: '9px',
-                  color: 'var(--text-primary)',
-                  fontSize: '12px',
-                  boxShadow: '0 4px 16px rgba(0,0,0,0.12)',
-                }}
-                labelStyle={{ color: 'var(--text-secondary)' }}
-              />
+                <Tooltip
+                  cursor={{
+                    stroke: 'var(--border-strong)',
+                    strokeDasharray: '4 4',
+                  }}
+                  contentStyle={{
+                    backgroundColor: 'var(--surface)',
+                    border: '1px solid var(--border)',
+                    borderRadius: '10px',
+                    color: 'var(--text-primary)',
+                    fontSize: '11px',
+                    boxShadow: 'var(--shadow-md)',
+                  }}
+                  labelStyle={{
+                    color: 'var(--text-secondary)',
+                    marginBottom: '4px',
+                  }}
+                />
 
-              <Area
-                type="monotone"
-                dataKey="conversations"
-                stroke="var(--brand)"
-                strokeWidth={2.5}
-                fill="url(#conversationGradient)"
-                activeDot={{
-                  r: 4,
-                  fill: 'var(--brand)',
-                  stroke: 'var(--surface)',
-                  strokeWidth: 2,
-                }}
-              />
-            </AreaChart>
-          </ResponsiveContainer>
+                <Area
+                  type="monotone"
+                  dataKey="conversations"
+                  name="Conversations"
+                  stroke="var(--brand)"
+                  strokeWidth={2.5}
+                  fill="url(#pdConversationGradient)"
+                  activeDot={{
+                    r: 5,
+                    fill: 'var(--accent)',
+                    stroke: 'var(--surface)',
+                    strokeWidth: 2,
+                  }}
+                  isAnimationActive
+                  animationDuration={850}
+                  animationEasing="ease-out"
+                />
+              </AreaChart>
+            </ResponsiveContainer>
+          </div>
+
+          <div className="mt-3 flex items-center justify-between border-t border-[var(--border)] pt-4">
+            <div className="flex items-center gap-2">
+              <span className="h-2 w-2 rounded-full bg-[var(--brand)]" />
+              <span className="text-[10px] text-[var(--text-secondary)]">
+                Incoming conversations
+              </span>
+            </div>
+
+            <span className="text-[10px] text-[var(--text-muted)]">
+              Sample analytics data
+            </span>
+          </div>
         </div>
       </section>
     </div>

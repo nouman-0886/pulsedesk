@@ -1,8 +1,9 @@
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { NavLink, Outlet, useLocation } from 'react-router'
 import {
   Activity,
+  ArrowUpRight,
   BarChart3,
   ChevronDown,
   CreditCard,
@@ -37,6 +38,11 @@ const sections = [
   },
 ]
 
+const accountItems = [
+  { label: 'Settings', path: '/settings', icon: Settings },
+  { label: 'Billing', path: '/billing', icon: CreditCard },
+]
+
 const pageTitles: Record<string, string> = {
   '/dashboard': 'Overview',
   '/inbox': 'Inbox',
@@ -49,13 +55,6 @@ const pageTitles: Record<string, string> = {
   '/billing': 'Billing',
 }
 
-const navClass = ({ isActive }: { isActive: boolean }) =>
-  `group flex items-center gap-3 rounded-lg px-3 py-[9px] text-[13px] font-medium transition-colors ${
-    isActive
-      ? 'bg-[var(--surface-muted)] text-[var(--brand)]'
-      : 'text-[var(--text-secondary)] hover:bg-[var(--surface-muted)] hover:text-[var(--text-primary)]'
-  }`
-
 function App() {
   const [mobileOpen, setMobileOpen] = useState(false)
   const location = useLocation()
@@ -64,14 +63,46 @@ function App() {
 
   const closeMenu = () => setMobileOpen(false)
 
-  return (
-    <div className="min-h-screen bg-[var(--canvas)] text-[var(--text-primary)] transition-colors duration-200">
+  // Close the mobile sidebar when Escape is pressed.
+  useEffect(() => {
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        closeMenu()
+      }
+    }
 
+    window.addEventListener('keydown', handleKeyDown)
+
+    return () => {
+      window.removeEventListener('keydown', handleKeyDown)
+    }
+  }, [])
+
+  // Prevent background scrolling while the mobile sidebar is open.
+  useEffect(() => {
+    document.body.style.overflow = mobileOpen ? 'hidden' : ''
+
+    return () => {
+      document.body.style.overflow = ''
+    }
+  }, [mobileOpen])
+
+  const navClass = ({ isActive }: { isActive: boolean }) =>
+    `group relative flex items-center gap-3 rounded-lg px-3 py-[10px] text-[13px] font-medium transition-all duration-200 ${
+      isActive
+        ? 'bg-[var(--brand-soft)] text-[var(--brand)]'
+        : 'text-[var(--text-secondary)] hover:bg-[var(--surface-muted)] hover:text-[var(--text-primary)]'
+    }`
+
+  return (
+    <div className="min-h-screen bg-[var(--canvas)] text-[var(--text-primary)] transition-colors duration-300">
+
+      {/* Mobile backdrop */}
       {mobileOpen && (
         <button
           aria-label="Close navigation"
           onClick={closeMenu}
-          className="fixed inset-0 z-40 bg-black/40 backdrop-blur-[2px] md:hidden"
+          className="pd-overlay-enter fixed inset-0 z-40 bg-black/40 backdrop-blur-[3px] md:hidden"
         />
       )}
 
@@ -80,25 +111,34 @@ function App() {
         className={`
           fixed inset-y-0 left-0 z-50 flex w-[248px] flex-col
           border-r border-[var(--border)] bg-[var(--surface)]
-          transition-transform duration-200
+          transition-transform duration-300
           md:translate-x-0
-          ${mobileOpen ? 'translate-x-0' : '-translate-x-full'}
+          ${
+            mobileOpen
+              ? 'translate-x-0'
+              : '-translate-x-full'
+          }
         `}
       >
         {/* Brand */}
-        <div className="flex h-[68px] shrink-0 items-center justify-between border-b border-[var(--border)] px-5">
+        <div className="flex h-[72px] shrink-0 items-center justify-between border-b border-[var(--border)] px-5">
           <NavLink
             to="/dashboard"
             onClick={closeMenu}
-            className="flex items-center gap-2.5"
+            className="group flex items-center gap-3"
           >
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[var(--brand)] text-white">
-              <Activity size={17} strokeWidth={2.2} />
+            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[var(--brand)] text-white shadow-sm transition-transform duration-200 group-hover:rotate-[-5deg]">
+              <Activity size={19} strokeWidth={2.1} />
             </div>
 
-            <span className="text-[17px] font-semibold tracking-[-0.6px] text-[var(--text-primary)]">
-              PulseDesk
-            </span>
+            <div>
+              <span className="block text-[17px] font-bold tracking-[-0.8px] text-[var(--text-primary)]">
+                PulseDesk
+              </span>
+              <span className="mt-[-2px] block text-[9px] font-medium uppercase tracking-[1.5px] text-[var(--text-muted)]">
+                Support workspace
+              </span>
+            </div>
           </NavLink>
 
           <button
@@ -110,31 +150,36 @@ function App() {
           </button>
         </div>
 
-        {/* Workspace selector */}
+        {/* Workspace */}
         <div className="px-4 pt-5">
-          <button className="flex w-full items-center gap-3 rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 py-2.5 text-left transition hover:bg-[var(--surface-muted)]">
-            <div className="flex h-8 w-8 items-center justify-center rounded-md bg-[var(--surface-muted)] text-[var(--brand)]">
-              <span className="text-xs font-semibold">A</span>
-            </div>
+          <div className="rounded-xl border border-[var(--border)] bg-[var(--surface-raised)] p-3 shadow-[var(--shadow-sm)]">
+            <div className="flex items-center gap-3">
+              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[var(--brand-soft)] text-sm font-bold text-[var(--brand)]">
+                A
+              </div>
 
-            <div className="min-w-0 flex-1">
-              <p className="truncate text-xs font-semibold text-[var(--text-primary)]">
-                Acme Workspace
-              </p>
-              <p className="mt-0.5 text-[10px] text-[var(--text-muted)]">
-                Professional plan
-              </p>
-            </div>
+              <div className="min-w-0 flex-1">
+                <p className="truncate text-xs font-semibold text-[var(--text-primary)]">
+                  Acme Workspace
+                </p>
+                <p className="mt-1 text-[10px] text-[var(--text-muted)]">
+                  Professional plan
+                </p>
+              </div>
 
-            <ChevronDown size={15} className="text-[var(--text-muted)]" />
-          </button>
+              <ChevronDown
+                size={15}
+                className="shrink-0 text-[var(--text-muted)]"
+              />
+            </div>
+          </div>
         </div>
 
         {/* Navigation */}
         <nav className="flex-1 overflow-y-auto px-3 py-7">
           {sections.map((section) => (
-            <div key={section.label} className="mb-7">
-              <p className="mb-2 px-3 text-[10px] font-semibold tracking-[1.2px] text-[var(--text-muted)]">
+            <div key={section.label} className="mb-8">
+              <p className="mb-3 px-3 text-[10px] font-semibold tracking-[1.5px] text-[var(--text-muted)]">
                 {section.label}
               </p>
 
@@ -151,20 +196,32 @@ function App() {
                     >
                       {({ isActive }) => (
                         <>
+                          {isActive && (
+                            <span className="absolute bottom-2 left-0 top-2 w-[3px] rounded-r-full bg-[var(--accent)]" />
+                          )}
+
                           <Icon
                             size={17}
-                            strokeWidth={1.8}
+                            strokeWidth={isActive ? 2 : 1.8}
                             className={
                               isActive
                                 ? 'text-[var(--brand)]'
-                                : 'text-[var(--text-muted)] group-hover:text-[var(--text-secondary)]'
+                                : 'text-[var(--text-muted)] transition-colors group-hover:text-[var(--text-secondary)]'
                             }
                           />
 
-                          <span className="flex-1">{item.label}</span>
+                          <span className="flex-1">
+                            {item.label}
+                          </span>
 
                           {item.count && (
-                            <span className="rounded-md bg-[var(--surface-muted)] px-1.5 py-0.5 text-[10px] font-semibold text-[var(--text-secondary)]">
+                            <span
+                              className={`rounded-md px-2 py-0.5 text-[10px] font-semibold ${
+                                isActive
+                                  ? 'bg-[var(--surface)] text-[var(--brand)]'
+                                  : 'bg-[var(--surface-muted)] text-[var(--text-secondary)]'
+                              }`}
+                            >
                               {item.count}
                             </span>
                           )}
@@ -177,61 +234,79 @@ function App() {
             </div>
           ))}
 
+          {/* Account */}
           <div>
-            <p className="mb-2 px-3 text-[10px] font-semibold tracking-[1.2px] text-[var(--text-muted)]">
+            <p className="mb-3 px-3 text-[10px] font-semibold tracking-[1.5px] text-[var(--text-muted)]">
               ACCOUNT
             </p>
 
             <div className="space-y-1">
-              <NavLink
-                to="/settings"
-                onClick={closeMenu}
-                className={navClass}
-              >
-                {({ isActive }) => (
-                  <>
-                    <Settings
-                      size={17}
-                      strokeWidth={1.8}
-                      className={
-                        isActive
-                          ? 'text-[var(--brand)]'
-                          : 'text-[var(--text-muted)]'
-                      }
-                    />
-                    Settings
-                  </>
-                )}
-              </NavLink>
+              {accountItems.map((item) => {
+                const Icon = item.icon
 
-              <NavLink
-                to="/billing"
-                onClick={closeMenu}
-                className={navClass}
-              >
-                {({ isActive }) => (
-                  <>
-                    <CreditCard
-                      size={17}
-                      strokeWidth={1.8}
-                      className={
-                        isActive
-                          ? 'text-[var(--brand)]'
-                          : 'text-[var(--text-muted)]'
-                      }
-                    />
-                    Billing
-                  </>
-                )}
-              </NavLink>
+                return (
+                  <NavLink
+                    key={item.path}
+                    to={item.path}
+                    onClick={closeMenu}
+                    className={navClass}
+                  >
+                    {({ isActive }) => (
+                      <>
+                        {isActive && (
+                          <span className="absolute bottom-2 left-0 top-2 w-[3px] rounded-r-full bg-[var(--accent)]" />
+                        )}
+
+                        <Icon
+                          size={17}
+                          strokeWidth={isActive ? 2 : 1.8}
+                          className={
+                            isActive
+                              ? 'text-[var(--brand)]'
+                              : 'text-[var(--text-muted)] transition-colors group-hover:text-[var(--text-secondary)]'
+                          }
+                        />
+
+                        <span>{item.label}</span>
+                      </>
+                    )}
+                  </NavLink>
+                )
+              })}
             </div>
           </div>
         </nav>
 
-        {/* User profile */}
+        {/* Workspace plan information */}
         <div className="shrink-0 border-t border-[var(--border)] p-4">
+          <div className="mb-4 rounded-xl bg-[var(--surface-muted)] p-3">
+            <div className="flex items-center justify-between">
+              <span className="text-[11px] font-semibold text-[var(--text-primary)]">
+                Workspace plan
+              </span>
+
+              <span className="rounded-full bg-[var(--brand-soft)] px-2 py-0.5 text-[9px] font-semibold text-[var(--brand)]">
+                PRO
+              </span>
+            </div>
+
+            <p className="mt-1.5 text-[10px] leading-relaxed text-[var(--text-secondary)]">
+              Manage your team's workspace and subscription.
+            </p>
+
+            <NavLink
+              to="/billing"
+              onClick={closeMenu}
+              className="mt-3 inline-flex items-center gap-1 text-[10px] font-semibold text-[var(--brand)] transition hover:gap-2"
+            >
+              Manage plan
+              <ArrowUpRight size={12} />
+            </NavLink>
+          </div>
+
+          {/* User profile */}
           <div className="flex items-center gap-3">
-            <div className="flex h-9 w-9 items-center justify-center rounded-full bg-[var(--surface-muted)] text-[11px] font-semibold text-[var(--text-primary)]">
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[var(--border)] bg-[var(--surface-muted)] text-[11px] font-bold text-[var(--text-primary)]">
               JD
             </div>
 
@@ -244,24 +319,21 @@ function App() {
               </p>
             </div>
 
-            <button
-              aria-label="Help and support"
-              title="Help and support"
-              className="rounded-lg p-2 text-[var(--text-muted)] transition hover:bg-[var(--surface-muted)] hover:text-[var(--text-primary)]"
-            >
-              <LifeBuoy size={16} />
-            </button>
+            <LifeBuoy
+              size={16}
+              className="text-[var(--text-muted)]"
+            />
           </div>
         </div>
       </aside>
 
-      {/* Main area */}
+      {/* Main application */}
       <div className="min-h-screen md:pl-[248px]">
 
         {/* Topbar */}
-        <header className="sticky top-0 z-30 flex h-[68px] items-center justify-between border-b border-[var(--border)] bg-[var(--surface)] px-5 transition-colors duration-200 sm:px-8">
+        <header className="sticky top-0 z-30 flex h-[72px] items-center justify-between border-b border-[var(--border)] bg-[var(--surface)]/95 px-5 backdrop-blur-xl transition-colors duration-300 sm:px-8">
 
-          <div className="flex items-center gap-3">
+          <div className="flex min-w-0 items-center gap-3">
             <button
               onClick={() => setMobileOpen(true)}
               aria-label="Open navigation"
@@ -270,33 +342,45 @@ function App() {
               <Menu size={19} />
             </button>
 
-            <div>
-              <p className="text-[10px] text-[var(--text-muted)]">
+            <div className="min-w-0">
+              <p className="truncate text-[10px] font-medium text-[var(--text-muted)]">
                 Acme Workspace
               </p>
-              <h1 className="mt-0.5 text-[14px] font-semibold tracking-[-0.2px] text-[var(--text-primary)]">
+
+              <h1 className="mt-0.5 truncate text-[14px] font-semibold tracking-[-0.3px] text-[var(--text-primary)]">
                 {pageTitle}
               </h1>
             </div>
           </div>
 
-          <div className="flex items-center gap-3">
-            <div className="hidden items-center gap-2 text-[10px] text-[var(--text-secondary)] sm:flex">
-              <span className="h-1.5 w-1.5 rounded-full bg-[#6d9a70]" />
-              Workspace active
+          <div className="flex shrink-0 items-center gap-3 sm:gap-4">
+            <div className="hidden items-center gap-2 rounded-full border border-[var(--border)] bg-[var(--surface-raised)] px-3 py-1.5 sm:flex">
+              <span className="relative flex h-2 w-2">
+                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[var(--success)] opacity-30" />
+                <span className="relative inline-flex h-2 w-2 rounded-full bg-[var(--success)]" />
+              </span>
+
+              <span className="text-[10px] font-medium text-[var(--text-secondary)]">
+                Workspace active
+              </span>
             </div>
 
             <div className="h-6 w-px bg-[var(--border)]" />
 
-            <div className="flex h-8 w-8 items-center justify-center rounded-full bg-[var(--surface-muted)] text-[10px] font-semibold text-[var(--text-primary)]">
+            <div
+              title="Jordan Davis"
+              className="flex h-8 w-8 items-center justify-center rounded-full border border-[var(--border)] bg-[var(--brand-soft)] text-[10px] font-bold text-[var(--brand)]"
+            >
               JD
             </div>
           </div>
         </header>
 
         {/* Page content */}
-        <main className="mx-auto w-full max-w-375 p-5 sm:p-8">
-          <Outlet />
+        <main className="mx-auto w-full max-w-[1500px] p-5 sm:p-8">
+          <div key={location.pathname} className="pd-page-enter">
+            <Outlet />
+          </div>
         </main>
       </div>
     </div>
